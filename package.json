@@ -1,5 +1,5 @@
 {
-  "name": "react-python-panama-web",
+  "name": "python-panama-website",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "test:browser": "node scripts/test-browser-security.mjs",
-    "test:db": "python3 scripts/test-database-security.py"
+    "check:supabase": "node --env-file=.env scripts/diagnose-supabase.mjs",
+    "check:unused": "node scripts/check-unused-files.mjs"
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^6.7.2",

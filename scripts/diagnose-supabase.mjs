@@ -1,4 +1,4 @@
-import { checkPublicAccess } from './scripts/check-supabase-access.mjs';
+import { checkPublicAccess } from './check-supabase-access.mjs';
 
 try {
     // HEAD alone cannot certify the migration: 1 = public grant, 2 = inconclusive.
