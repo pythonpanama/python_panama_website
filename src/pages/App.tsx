@@ -23,6 +23,7 @@ import { Hacktoberfest } from "../components/events/Hacktoberfest";
 import { PythonRouteCodeOfConductComponent } from "../components/python-route/PythonRouteCodeOfConductComponent";
 import { PythonRouteAgendaComponent } from "../components/python-route/PythonRouteAgendaComponent";
 import { PythonRoutePatrocinioComponent } from "../components/python-route/PythonRoutePatrocinioComponent";
+import { EstadoPython2027Component } from "../components/surveys/EstadoPython2027Component";
 import { NotFoundComponent } from "../components/common/NotFoundComponent";
 
 
@@ -103,6 +104,10 @@ export function App() {
                     <Route
                         path="/formulario-python-route"
                         element={<Navigate to="/python-route" replace />}
+                    />
+                    <Route
+                        path="/encuestas/estado-python-panama-2027"
+                        element={<EstadoPython2027Component />}
                     />
                     <Route path="*" element={<NotFoundComponent />} />
                 </Routes>

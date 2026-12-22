@@ -8,6 +8,7 @@ const pages = (await readdir(dist, { recursive: true }))
   .filter((file) => file.endsWith('.html') && file !== '404.html' && !file.startsWith('hack-day/'));
 const read = (file) => readFile(new URL(file, dist), 'utf8');
 const pick = (html, pattern) => html.match(pattern)?.[1];
+const isNoindex = (html) => /<meta name="robots" content="noindex/.test(html);
 
 test('every prerendered page has its own title, description, canonical and content', async () => {
   const titles = new Set();
@@ -20,7 +21,9 @@ test('every prerendered page has its own title, description, canonical and conte
     const route = file === 'index.html' ? '/' : `/${file.replace(/\.html$/, '')}`;
     assert.ok(title && !titles.has(title), `duplicate or missing title in ${file}`);
     assert.ok(description && !descriptions.has(description), `duplicate or missing description in ${file}`);
-    assert.equal(canonical, `https://pythonpanama.org${route}`);
+    // Las páginas noindex (pilotos) no llevan canonical ni entran al sitemap.
+    if (isNoindex(html)) assert.equal(canonical, undefined, `${file} is noindex and must not have a canonical`);
+    else assert.equal(canonical, `https://pythonpanama.org${route}`);
     assert.equal((html.match(/<h1\b/g) ?? []).length, 1, `${file} must have exactly one h1`);
     assert.match(html, /<div id="root">.{200,}/s, `${file} must ship its content prerendered`);
     titles.add(title);
@@ -31,7 +34,8 @@ test('every prerendered page has its own title, description, canonical and conte
 test('sitemap lists exactly the indexable pages', async () => {
   const sitemap = await read('sitemap.xml');
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, loc]) => loc).sort();
-  const canonicals = await Promise.all(pages.map(async (file) => pick(await read(file), /<link rel="canonical" href="([^"]+)"/)));
+  const htmls = await Promise.all(pages.map(read));
+  const canonicals = htmls.filter((html) => !isNoindex(html)).map((html) => pick(html, /<link rel="canonical" href="([^"]+)"/));
   assert.deepEqual(locs, canonicals.sort());
   assert.match(await read('robots.txt'), /Sitemap: https:\/\/pythonpanama\.org\/sitemap\.xml/);
 });
@@ -157,4 +161,16 @@ test('every page route in App.tsx is prerendered, and redirects are real 301s', 
     }
   }
   assert.equal(pages.length, routes.filter(([, , component]) => component !== 'Navigate').length);
+});
+
+test('the Estado de Python survey pilot is prerendered but kept out of search engines', async () => {
+  const page = await read('encuestas/estado-python-panama-2027.html');
+  const sitemap = await read('sitemap.xml');
+  assert.match(page, /<h1>Estado de Python en Panamá<\/h1>/);
+  assert.match(page, /Sección 1 de 5/);
+  assert.match(page, />¿Tienes 18 años o más\?</);
+  assert.match(page, /Un Arduino/);
+  assert.match(page, /Participa por los obsequios/);
+  assert.match(page, /<meta name="robots" content="noindex, follow" \/>/);
+  assert.doesNotMatch(sitemap, /encuestas/);
 });

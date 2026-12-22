@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
-import { gaMeasurementId } from './env.mjs';
+import { env, gaMeasurementId } from './env.mjs';
 
 const dist = new URL('../dist/', import.meta.url);
 const htmlFiles = (await readdir(dist, { recursive: true })).filter((file) => file.endsWith('.html'));
@@ -22,6 +22,16 @@ const analytics = Boolean(gaMeasurementId);
 const gaScript = analytics ? ' https://www.googletagmanager.com' : '';
 const gaConnect = analytics ? ' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com' : '';
 const gaImg = analytics ? ' https://*.google-analytics.com https://www.googletagmanager.com' : '';
+// The Estado de Python survey posts to one Supabase project: allow only its origin.
+const supabaseUrl = env.VITE_SURVEY_SUPABASE_URL?.trim();
+let supabaseConnect = '';
+if (supabaseUrl) {
+  const { origin, protocol, hostname } = new URL(supabaseUrl);
+  if (protocol !== 'https:' || !/^[a-z0-9]{20}\.supabase\.co$/.test(hostname)) {
+    throw new Error(`VITE_SURVEY_SUPABASE_URL inválido para la CSP: "${supabaseUrl}".`);
+  }
+  supabaseConnect = ` ${origin}`;
+}
 const policy = [
   "default-src 'self'",
   `script-src 'self'${gaScript} ${[...hashes].join(' ')}`,
@@ -30,8 +40,8 @@ const policy = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
   `img-src 'self' data:${gaImg}`,
-  // Registration forms are disabled; no browser connection to the database is needed.
-  `connect-src 'self'${gaConnect}`,
+  // Registration forms are disabled; only the survey RPC reaches the database.
+  `connect-src 'self'${supabaseConnect}${gaConnect}`,
   "object-src 'none'",
   "base-uri 'none'",
   "frame-ancestors 'none'",

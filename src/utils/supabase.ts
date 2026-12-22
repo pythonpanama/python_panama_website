@@ -1,11 +1,23 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-let client: SupabaseClient | undefined;
+const clients = new Map<string, SupabaseClient>();
 
+// Registros del sitio (formularios cerrados): proyecto pyconpa26-registro.
 export function getSupabase() {
-    if (client) return client;
-    const url = import.meta.env.VITE_SUPABASE_URL;
-    const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
+    return createPublicClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_ANON_KEY);
+}
+
+// Encuesta Estado de Python en Panamá: proyecto propio, estado-python-panama.
+export function getSurveySupabase() {
+    return createPublicClient(
+        import.meta.env.VITE_SURVEY_SUPABASE_URL,
+        import.meta.env.VITE_SURVEY_SUPABASE_KEY,
+    );
+}
+
+function createPublicClient(url: string | undefined, key: string | undefined) {
+    const cached = url && clients.get(url);
+    if (cached) return cached;
     if (!url || !key || !url.startsWith('https://')) {
         throw new Error('Supabase public configuration is missing or invalid.');
     }
@@ -20,8 +32,9 @@ export function getSupabase() {
         }
         if (role !== 'anon') throw new Error('Only public Supabase keys are allowed.');
     }
-    client = createClient(url, key, {
+    const client = createClient(url, key, {
         auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     });
+    clients.set(url, client);
     return client;
 }
