@@ -8,7 +8,7 @@ La autenticación por sí sola no autoriza a consultar datos personales. El acce
 
 El esquema se administra directamente en Supabase; el historial de migraciones aplicadas se consulta en el panel (Database → Migrations). Las tablas de inscripciones tienen RLS activo, una política restrictiva de denegación y los permisos de `anon` y `authenticated` revocados.
 
-La encuesta 2027 usa un proyecto aparte (`VITE_SURVEY_SUPABASE_*`). Sus tres tablas (`encuesta_estado_python_2027`, `_sorteo` y `_ventanas`) tienen RLS activo y no conceden permisos al navegador: las respuestas solo entran mediante la función `submit_estado_python_2027`.
+La encuesta 2027 usa un proyecto aparte (`VITE_SURVEY_SUPABASE_*`). Sus tres tablas (`encuesta_estado_python_2027`, `_sorteo` y `_ventanas`) tienen RLS activo y no conceden permisos al navegador. Los datos solo entran mediante la función `submit_estado_python_2027`, que guarda las respuestas y, si se dejó, el contacto. Solo participa en el sorteo quien completa la encuesta. El contacto (sorteo y resultados, cada uno con su permiso, solo para mayores de edad) se guarda aparte de las respuestas, y un correo aparece una sola vez.
 
 Antes de reactivar un formulario, comprobar el tipo real de `volunteers.interests` (versiones antiguas lo declaraban `TEXT` aunque el componente envía una lista) y revisar las restricciones `*_safe_input`, creadas con `NOT VALID`.
 

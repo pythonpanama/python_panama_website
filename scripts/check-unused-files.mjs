@@ -19,8 +19,8 @@ const TEXT_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.mjs', '.cjs', '.css', '
 const KEEP = {
     'src/vite-env.d.ts': 'tipos globales que TypeScript carga solo',
     'public/robots.txt': 'lo piden los buscadores en la raíz del sitio',
-    'src/components/about-us/VolunteerFormComponent.tsx': 'formulario cerrado; base para reabrir inscripciones (docs/SUPABASE.md)',
-    'src/components/python-route/PythonRouteFormComponent.tsx': 'formulario cerrado; base para reabrir inscripciones (docs/SUPABASE.md)',
+    'src/components/about-us/VolunteerFormComponent.tsx': 'formulario cerrado; base para reabrir inscripciones (documentacion/SUPABASE.md)',
+    'src/components/python-route/PythonRouteFormComponent.tsx': 'formulario cerrado; base para reabrir inscripciones (documentacion/SUPABASE.md)',
 };
 
 // Carpetas que se enlazan completas, no archivo por archivo.

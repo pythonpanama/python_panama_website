@@ -19,7 +19,7 @@ Código fuente de [pythonpanama.org](https://pythonpanama.org), el sitio de la c
 
 ## Requisitos
 
-- Node.js 20 o superior (los scripts usan `--env-file` y `--experimental-strip-types`)
+- Node.js 22.6 o superior (las pruebas usan `--experimental-strip-types`)
 - npm
 
 ## Inicio rápido
@@ -32,7 +32,7 @@ cp .env.example .env   # opcional: solo hace falta para Supabase y analítica
 npm run dev
 ```
 
-Vite indica la URL local, normalmente <http://localhost:5173/>.
+Vite indica la URL local, normalmente <http://localhost:5173/>. La guía [documentacion/DESARROLLO-LOCAL.md](documentacion/DESARROLLO-LOCAL.md) explica qué archivo dibuja cada página, cómo ver el build final y cómo resolver los problemas frecuentes.
 
 ## Comandos
 
@@ -50,7 +50,7 @@ Vite indica la URL local, normalmente <http://localhost:5173/>.
 ## Estructura
 
 ```text
-├── docs/               Documentación técnica (Supabase, seguridad)
+├── documentacion/      Desarrollo local y documentación técnica (Supabase, seguridad)
 ├── public/
 │   ├── css/            Hojas de estilo del tema y de cada sección
 │   ├── hack-day/       Presentaciones y material del Hacktoberfest Hack Day
@@ -73,7 +73,7 @@ Vite indica la URL local, normalmente <http://localhost:5173/>.
 
 ## Seguridad y datos
 
-Las variables `VITE_*` son públicas en el bundle. El navegador no tiene permisos sobre las tablas de inscripciones; el detalle de RLS, cabeceras y pruebas está en [docs/SUPABASE.md](docs/SUPABASE.md).
+Las variables `VITE_*` son públicas en el bundle. El navegador no tiene permisos sobre las tablas de inscripciones; el detalle de RLS, cabeceras y pruebas está en [documentacion/SUPABASE.md](documentacion/SUPABASE.md).
 
 ## Mapa del sitio
 
