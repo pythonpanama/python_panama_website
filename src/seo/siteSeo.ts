@@ -317,7 +317,7 @@ export const routeSeo: Record<string, SeoConfig> = {
     },
     // Piloto: fuera de buscadores y del sitemap hasta que se apruebe la edición
     // oficial y la encuesta guarde respuestas. Al lanzarla, quita noindex.
-    "/encuestas/estado-python-panama-2027": {
+    "/encuestas/panorama-2027": {
         title: "Panorama de Python en Panamá 2027 · Piloto de la encuesta | Python Panamá",
         description:
             "Prueba el piloto de la encuesta Panorama de Python en Panamá 2027: cómo usas Python, qué te ayudaría a avanzar y qué actividades quieres de la comunidad.",

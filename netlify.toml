@@ -26,3 +26,8 @@ status = 301
 from = "/blog/python-panama-2024-ENG"
 to = "/blog/python-panama-2024-eng"
 status = 301
+
+[[redirects]]
+from = "/encuestas/estado-python-panama-2027"
+to = "/encuestas/panorama-2027"
+status = 301

@@ -106,8 +106,12 @@ export function App() {
                         element={<Navigate to="/python-route" replace />}
                     />
                     <Route
-                        path="/encuestas/estado-python-panama-2027"
+                        path="/encuestas/panorama-2027"
                         element={<EstadoPython2027Component />}
+                    />
+                    <Route
+                        path="/encuestas/estado-python-panama-2027"
+                        element={<Navigate to="/encuestas/panorama-2027" replace />}
                     />
                     <Route path="*" element={<NotFoundComponent />} />
                 </Routes>

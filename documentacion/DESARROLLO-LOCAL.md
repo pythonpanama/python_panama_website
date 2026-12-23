@@ -123,7 +123,7 @@ El sitio está hecho de **componentes**: cada archivo `.tsx` dentro de `src/comp
 | Hacktoberfest | <http://localhost:5173/hacktoberfest> | `events/Hacktoberfest.tsx` |
 | Python Route | <http://localhost:5173/python-route> | `events/PythonRoute.tsx` |
 | Agenda de Python Route | <http://localhost:5173/python-route/agenda> | `python-route/PythonRouteAgendaComponent.tsx` |
-| Encuesta 2027 | <http://localhost:5173/encuestas/estado-python-panama-2027> | `surveys/EstadoPython2027Component.tsx` |
+| Encuesta 2027 | <http://localhost:5173/encuestas/panorama-2027> | `surveys/EstadoPython2027Component.tsx` |
 | Lista del blog | <http://localhost:5173/blog> | `common/BlogComponent.tsx` |
 | Un artículo del blog | <http://localhost:5173/blog/pycon-panama-2026> (por ejemplo) | `blog/` (un archivo por artículo) |
 | Página de error 404 | <http://localhost:5173/no-existe> | `common/NotFoundComponent.tsx` |

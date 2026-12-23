@@ -11,7 +11,8 @@
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "test:browser": "node scripts/test-browser-security.mjs",
     "check:supabase": "node --env-file=.env scripts/diagnose-supabase.mjs",
-    "check:unused": "node scripts/check-unused-files.mjs"
+    "check:unused": "node scripts/check-unused-files.mjs",
+    "survey:catalog": "node --experimental-strip-types scripts/survey-catalog-sql.mjs"
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^6.7.2",

@@ -164,7 +164,7 @@ test('every page route in App.tsx is prerendered, and redirects are real 301s', 
 });
 
 test('the Panorama de Python survey pilot is prerendered but kept out of search engines', async () => {
-  const page = await read('encuestas/estado-python-panama-2027.html');
+  const page = await read('encuestas/panorama-2027.html');
   const sitemap = await read('sitemap.xml');
   assert.match(page, /<h1>Panorama de Python en Panamá<\/h1>/);
   assert.match(page, /Sección 1 de 5/);
@@ -172,7 +172,7 @@ test('the Panorama de Python survey pilot is prerendered but kept out of search 
   assert.match(page, /Un Arduino/);
   assert.match(page, /Participa en el sorteo de/);
   assert.doesNotMatch(page, /Inscríbete aquí/);
-  assert.match(page, /Participa quien complete la encuesta/);
+  assert.match(page, /Para participar en el sorteo, completa la encuesta/);
   assert.match(page, /<meta name="robots" content="noindex, follow" \/>/);
   assert.doesNotMatch(sitemap, /encuestas/);
 });

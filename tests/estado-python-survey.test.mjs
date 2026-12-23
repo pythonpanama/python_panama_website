@@ -12,14 +12,21 @@ import {
   LAPSED,
   toggleOption,
   validateContact,
+  isEmail,
+  cleanEmailInput,
+  emailError,
   hasContact,
   SECTION_MINUTES,
   buildSubmission,
   WORK_CONTEXTS,
+  SELF_EMPLOYED,
   PAID_FOR,
   usesDropdown,
   selectionHint,
   MAX_CHOICES,
+  isSurveyClosed,
+  SURVEY_CLOSES_AT,
+  submissionRejection,
 } from '../src/components/surveys/estadoPython2027Survey.ts';
 
 const questions = SURVEY_SECTIONS.flatMap((section) => section.questions);
@@ -117,8 +124,8 @@ test('section 3 tells machine learning apart from generative AI apps and asks ab
 });
 
 test('section 3 speaks plainly and tells asking an AI for code apart from delegating to an agent', () => {
-  assert.equal(SURVEY_SECTIONS[2].title, 'tú.usa(python)');
-  assert.equal(SURVEY_SECTIONS[2].codeTitle, true);
+  assert.equal(SURVEY_SECTIONS[2].title, 'Cómo usas Python');
+  assert.equal(SURVEY_SECTIONS[2].code, 'tú.usa(python)');
   assert.ok(!byId.P09.options.some((o) => o.label === 'Con menos frecuencia'));
   assert.match(byId.P13.label, /instalar bibliotecas/);
   const ai = byId.P14.options.map((o) => o.label);
@@ -157,13 +164,13 @@ test('limited questions refuse a fourth option (P17)', () => {
 });
 
 test('section 4 «tú.carrera»: plain options, Panamá sectors and more job supports', () => {
-  assert.equal(SURVEY_SECTIONS[3].title, 'tú.carrera');
-  assert.equal(SURVEY_SECTIONS[3].codeTitle, true);
+  assert.equal(SURVEY_SECTIONS[3].title, 'Tu trabajo y tu carrera');
+  assert.equal(SURVEY_SECTIONS[3].code, 'tú.carrera');
   const p15 = byId.P15.options.map((o) => o.label);
   for (const label of PAID_FOR) assert.ok(p15.includes(label), `PAID_FOR has a typo: «${label}»`);
   assert.ok(!p15.includes('Para ambos') && !p15.includes('Por cuenta propia, sin clientes directos'));
   const sectors = byId.P16.options.map((o) => o.label);
-  for (const label of ['Consultoría o servicios profesionales (legal, contable, auditoría)', 'Organismos internacionales u ONG', 'Energía o construcción']) {
+  for (const label of ['Consultoría o servicios profesionales (legal, contable, auditoría)', 'Organismos internacionales u ONG', 'Aviación o transporte aéreo', 'Comercio, distribución o Zona Libre', 'Manufactura o industria', 'Energía o minería', 'Construcción o bienes raíces']) {
     assert.ok(sectors.includes(label), `P16 should offer «${label}»`);
   }
   assert.equal(byId.P17.max, 3);
@@ -233,9 +240,9 @@ test('P06 hides «Menos de 1 año» only to people who stopped using Python', ()
   assert.ok(labelsOf('P06', visibleOptions(byId.P06, active)).includes('Menos de 1 año'));
 });
 
-test('P08 separates technical work, work support, clients, business, study, thesis, teaching and community', () => {
+test('P08 separates technical work, work support, study, thesis, teaching and community', () => {
   const labels = byId.P08.options.map((o) => o.label);
-  assert.equal(labels.length, 12);
+  assert.equal(labels.length, 10);
   assert.equal(byId.P08.max, 3);
   for (const label of WORK_CONTEXTS) assert.ok(labels.includes(label), `WORK_CONTEXTS has a typo: «${label}»`);
   for (const label of ['En mi tesis, investigación o proyecto de grado', 'Enseñando a otras personas', 'En hackatones, retos o competencias', 'En proyectos de código abierto', 'En voluntariado o proyectos para la comunidad']) {
@@ -256,9 +263,8 @@ test('P08 and P15 never contradict each other', () => {
   assert.equal(questionApplies(byId.P15, noPaid), false, 'P08 without paid work hides P15');
   assert.equal(questionApplies(byId.P16, noPaid), false);
 
-  const paid = answer({ P02: TIE.lives, P03: ACTIVE, P08: ['Con clientes, como independiente', 'En clases o cursos'] });
-  assert.equal(questionApplies(byId.P15, paid), true);
-  assert.ok(!labelsOf('P15', visibleOptions(byId.P15, paid)).includes('No hice trabajo remunerado con Python'));
+  const selfEmployed = answer({ P02: TIE.lives, P03: ACTIVE, P05: SELF_EMPLOYED, P08: 'En proyectos personales o para practicar' });
+  assert.equal(questionApplies(byId.P15, selfEmployed), true, 'working on one\'s own (P05) shows P15');
 
   const blank = answer({ P02: TIE.lives, P03: ACTIVE });
   assert.equal(questionApplies(byId.P15, blank), true, 'P08 left blank shows P15 complete');
@@ -268,6 +274,34 @@ test('P08 and P15 never contradict each other', () => {
   const full = answer({ P02: TIE.lives, P03: ACTIVE, P08: ['En clases o cursos', 'En proyectos personales o para practicar', 'Otro contexto'] });
   assert.equal(questionApplies(byId.P15, full), true, 'P08 at the cap without paid work still shows P15');
   assert.ok(labelsOf('P15', visibleOptions(byId.P15, full)).includes('No hice trabajo remunerado con Python'));
+});
+
+test('section 5 «tú + comunidad»: real activities, newcomer barriers, AI split and channels for outreach', () => {
+  assert.equal(SURVEY_SECTIONS[4].title, 'Tú y la comunidad');
+  assert.equal(SURVEY_SECTIONS[4].code, 'tú + comunidad');
+  const has = (id, labels) => {
+    const all = byId[id].options.map((o) => o.label);
+    for (const label of labels) assert.ok(all.includes(label), `${id} should offer «${label}»`);
+  };
+  has('P19', ['Hacktoberfest o Hack Day', 'PyLadies Panamá', 'Ninguna, pero conocía la comunidad', 'No conocía Python Panamá']);
+  has('P20', ['Siento que no tengo el nivel', 'Creo que no tengo nada que aportar', 'Me da pena hacer preguntas', 'Me cuesta hablar con gente nueva', 'Lo dejo para después', 'No conozco a nadie que vaya', 'Accesibilidad del lugar o material']);
+  has('P21', ['Aprendizaje automático', 'IA generativa y agentes', 'Arduino, robótica o IoT']);
+  has('P24', ['LinkedIn', 'Instagram, Facebook, X o TikTok', 'Grupos de WhatsApp o Telegram']);
+  assert.ok(!byId.P24.options.some((o) => o.label === 'Redes sociales'));
+  for (const id of ['P18', 'P19', 'P20', 'P21', 'P23']) {
+    assert.equal(byId[id].max, 3, `${id} allows up to 3`);
+    assert.deepEqual(byId[id].options.filter((o) => o.label.length > 34).map((o) => o.label), [], `${id} fits in two columns`);
+  }
+});
+
+test('P23 (schedules) disappears for someone who does not plan to take part', () => {
+  const noPlans = answer({ P02: TIE.lives, P03: ACTIVE, P22: 'No planeo participar' });
+  assert.equal(questionApplies(byId.P23, noPlans), false);
+  assert.equal(questionApplies(byId.P23, answer({ P02: TIE.lives, P03: ACTIVE, P22: 'Virtual en vivo' })), true);
+  assert.equal(questionApplies(byId.P23, answer({ P02: TIE.lives, P03: ACTIVE })), true, 'P22 left blank shows P23');
+  const before = answer({ P02: TIE.lives, P03: ACTIVE, P22: 'Virtual en vivo', P23: 'Sábado por la mañana' });
+  const after = cleanAnswers({ ...before, ...answer({ P22: 'No planeo participar' }) });
+  assert.equal(after.P23, undefined);
 });
 
 test('P19 hides «No conocía Python Panamá» from people who said they take part online', () => {
@@ -292,7 +326,7 @@ test('going back and switching to «lapsed» wipes the answers that no longer ap
   const before = answer({
     P01: 'De 25 a 34 años', P02: TIE.lives, P03: ACTIVE, P04: 'Panamá', P06: 'Menos de 1 año',
     P07: 'Sí', P08: 'En el trabajo o una pasantía, en un rol técnico (programación, datos o sistemas)', P09: 'Algunas veces por semana', P11: 'pandas',
-    P15: 'Para organizaciones o clientes en Panamá y del exterior', P16: 'Salud', P18: 'Cursos en línea', P21: 'Datos abiertos de Panamá',
+    P15: 'Para organizaciones o clientes en Panamá y del exterior', P16: 'Salud o farmacéutica', P18: 'Cursos en línea', P21: 'Datos abiertos de Panamá',
   });
   const after = cleanAnswers({ ...before, ...answer({ P03: LAPSED }) });
   assert.deepEqual(Object.keys(after).sort(), ['P01', 'P02', 'P03', 'P04', 'P21']);
@@ -311,7 +345,7 @@ test('switching to living abroad drops P04 and hidden in-person options', () => 
 });
 
 test('removing paid work from P08 drops P15 and P16 in a chain', () => {
-  const before = answer({ P02: TIE.lives, P03: ACTIVE, P08: 'En el trabajo o una pasantía, en un rol técnico (programación, datos o sistemas)', P15: 'Para organizaciones o clientes en Panamá y del exterior', P16: 'Salud' });
+  const before = answer({ P02: TIE.lives, P03: ACTIVE, P08: 'En el trabajo o una pasantía, en un rol técnico (programación, datos o sistemas)', P15: 'Para organizaciones o clientes en Panamá y del exterior', P16: 'Salud o farmacéutica' });
   const after = cleanAnswers({ ...before, ...answer({ P08: 'En clases o cursos' }) });
   assert.equal(after.P15, undefined);
   assert.equal(after.P16, undefined);
@@ -327,16 +361,16 @@ test('the submission never carries answers the person could not see', () => {
   assert.deepEqual(sent.respuestas.P25, ['No tuve tiempo', 'Me cambié a otro lenguaje']);
 });
 
-const blank = { name: '', email: '', raffle: false, results: false };
+const blank = { name: '', email: '', raffle: false };
 const ana = { ...blank, name: 'Ana Pérez', email: 'ana@example.com' };
 
-test('contact with the survey is optional, but once started needs full name, valid email and a purpose', () => {
+test('contact is optional: name and email are only required after choosing the raffle', () => {
   assert.deepEqual(validateContact(blank), {});
-  assert.deepEqual(Object.keys(validateContact({ ...blank, name: 'Ana' })).sort(), ['email', 'name', 'purpose']);
+  assert.deepEqual(validateContact({ ...blank, name: 'Ana' }), {}, 'text in hidden fields is ignored');
+  assert.deepEqual(Object.keys(validateContact({ ...blank, raffle: true })).sort(), ['email', 'name']);
   assert.match(validateContact({ ...ana, name: 'Ana', raffle: true }).name, /apellido/);
   assert.ok(validateContact({ ...ana, email: 'ana@', raffle: true }).email);
   assert.deepEqual(validateContact({ ...ana, raffle: true }), {});
-  assert.deepEqual(validateContact({ ...ana, results: true }), {}, 'results alone is a valid purpose');
   assert.equal(hasContact({ ...ana, raffle: true }), true);
   assert.equal(hasContact(ana), false, 'name and email without a purpose is not a contact');
 });
@@ -359,11 +393,68 @@ test('the submission sends the filters, skips inapplicable P16, and sends option
   for (const key of Object.keys(sent.respuestas)) assert.match(key, /^P(0[1-9]|1[0-9]|2[0-5])$/);
 });
 
-test('the submission carries a normalized contact with its purposes, or none', () => {
-  const sent = buildSubmission({}, { ...blank, name: '  Ana   Pérez ', email: ' ana@example.com ', results: true });
+test('the submission carries a normalized raffle contact, or none; results are never offered', () => {
+  const sent = buildSubmission({}, { ...blank, name: '  Ana   Pérez ', email: ' ana@example.com ', raffle: true });
   assert.deepEqual(sent.contacto, {
-    nombre: 'Ana Pérez', email: 'ana@example.com', sorteo: false, resultados: true, mayor_de_edad: true,
+    nombre: 'Ana Pérez', email: 'ana@example.com', sorteo: true,
   });
   assert.equal(buildSubmission({}, ana).contacto, null);
   assert.ok(sent.version.length <= 20);
+});
+
+test('no question repeats what another section already asks', () => {
+  const all = (id) => byId[id].options.map((o) => o.label);
+  // Trabajo por cuenta propia: solo P05 y P15.
+  assert.ok(!all('P08').some((l) => /independiente|negocio/i.test(l)), 'P08 does not repeat P05/P15');
+  // Enseñar: P05 y P08, no P10.
+  assert.ok(!all('P10').includes('Enseñar'), 'P10 does not repeat P05/P08');
+  // Recursos de aprendizaje: sin IA (P14), comunidades (P19) ni clases y proyectos (P08).
+  assert.ok(!all('P18').some((l) => /IA|Comunidades|Clases|Proyectos/.test(l)), 'P18 only lists resources');
+  assert.ok(SURVEY_SECTIONS[2].questions.some((q) => q.id === 'P18'), 'P18 lives in «Cómo usas Python»');
+  assert.ok(!SURVEY_SECTIONS[4].questions.some((q) => q.id === 'P18'), 'P18 left the community section');
+});
+
+test('the email field only accepts an email address', () => {
+  for (const ok of ['ana@example.com', 'ana.perez+pycon@utp.ac.pa', 'ANA_P@sub.dominio.org']) {
+    assert.equal(isEmail(ok), true, ok);
+  }
+  for (const bad of ['ana', '12345', 'Ana Pérez', 'ana@', '@gmail.com', 'ana@gmail', 'ana@123.45', 'ana..p@gmail.com', '.ana@gmail.com', 'ana@-gmail.com', 'ana@gmail.c', 'ana@@gmail.com', 'añá@gmail.com']) {
+    assert.equal(isEmail(bad), false, bad);
+  }
+  assert.equal(cleanEmailInput(' ana @ gmail.com '), 'ana@gmail.com', 'spaces are dropped while typing');
+  assert.match(emailError('ana'), /@/);
+  assert.match(emailError('ana@gmail'), /nombre@dominio\.com/);
+  assert.equal(emailError('ana@gmail.com'), undefined);
+  assert.equal(hasContact({ ...ana, email: '12345', raffle: true }), false, 'a number is never a contact');
+});
+
+test('contact text cannot carry spreadsheet formulas, HTML or invisible characters (same rules as Supabase)', () => {
+  // Una hoja de cálculo ejecuta como fórmula lo que empieza con = + - @.
+  for (const bad of ['-2+3@example.com', '+ana@example.com', '=ana@example.com', '@ana@example.com']) {
+    assert.equal(isEmail(bad), false, bad);
+  }
+  const named = (name) => validateContact({ ...ana, name, raffle: true }).name;
+  for (const ok of ['José Núñez', 'Ngäbe Güera', "Ana O'Neil-Smith Jr.", 'Ana O’Neil', 'Jose\u0301 Pe\u0301rez']) {
+    assert.equal(named(ok), undefined, ok);
+  }
+  for (const bad of ['=HYPERLINK("x") a', '+Ana Pérez', '-Ana Pérez', '@Ana Pérez', 'Ana <b>Pérez</b>', 'Ana \u202EPérez', 'Ana\u200B Pérez', 'Ana 123', 'Ana 😀']) {
+    assert.match(named(bad) ?? '', /letras|apellido/, bad);
+  }
+  // NFC: el acento escrito aparte llega a Supabase como un solo carácter.
+  assert.equal(buildSubmission({}, { ...ana, name: 'Jose\u0301 Pe\u0301rez', raffle: true }).contacto.nombre, 'José Pérez');
+});
+
+test('a rejected submission is an error even though Supabase answers without one', () => {
+  assert.equal(submissionRejection({ ok: true }), null);
+  assert.equal(submissionRejection({ ok: false, error: 'La encuesta ya cerró' }), 'La encuesta ya cerró');
+  for (const odd of [null, undefined, {}, { ok: 'true' }, { ok: false }, 'ok', []]) {
+    assert.equal(submissionRejection(odd), 'Envío no válido', JSON.stringify(odd));
+  }
+});
+
+test('the survey closes at midnight of 15 January 2027, Panama time', () => {
+  assert.equal(SURVEY_CLOSES_AT, '2027-01-16T00:00:00-05:00', 'debe coincidir con _config.cierre en Supabase');
+  assert.equal(isSurveyClosed(new Date('2027-01-15T23:59:59-05:00')), false);
+  assert.equal(isSurveyClosed(new Date('2027-01-16T00:00:00-05:00')), true);
+  assert.equal(isSurveyClosed(new Date('2026-12-23T12:00:00-05:00')), false);
 });

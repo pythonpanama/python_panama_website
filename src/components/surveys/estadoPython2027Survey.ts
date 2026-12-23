@@ -32,9 +32,11 @@ export function usesDropdown(q: SurveyQuestion): boolean {
 }
 
 export type SurveySection = {
+    // Título en claro: dice de qué trata la sección.
     title: string;
-    // El título es una línea de Python («import tú») y se muestra con letra de código.
-    codeTitle?: boolean;
+    // Línea de Python («import tú») que va encima del título, como etiqueta
+    // pequeña con letra de código. Es el guiño; el título es lo que se lee.
+    code: string;
     description: string;
     questions: SurveyQuestion[];
 };
@@ -59,10 +61,10 @@ function question(id: string, label: string, max: number, options: string): Surv
 
 export const SURVEY_SECTIONS: SurveySection[] = [
     {
-        title: "import tú",
-        codeTitle: true,
+        title: "Sobre ti",
+        code: "import tú",
         description:
-            "Empecemos con tres preguntas rápidas. Menos tiempo que un pip install, prometido.",
+            "Empecemos con tres preguntas rápidas. Toma menos tiempo que un pip install.",
         questions: [
             question(
                 "P01",
@@ -86,10 +88,10 @@ export const SURVEY_SECTIONS: SurveySection[] = [
     },
     {
         // Sigue a «import tú»: ya importamos a la persona; ahora leemos su experiencia.
-        title: "tú.experiencia",
-        codeTitle: true,
+        title: "Tu experiencia con Python",
+        code: "tú.experiencia",
         description:
-            "Un poco sobre ti y tu camino con Python. Cuenta todo: clases, proyectos por tu cuenta y trabajo. Aquí no hay SyntaxError.",
+            "Un poco sobre ti y tu camino con Python. Las clases, los proyectos personales y el trabajo valen por igual. Aquí no hay SyntaxError.",
         questions: [
             // Solo la ve quien vive en Panamá (ver questionApplies), por eso
             // pregunta directamente por la provincia o comarca. Están las 16.
@@ -123,21 +125,23 @@ export const SURVEY_SECTIONS: SurveySection[] = [
             // Separa a quien programa como oficio de quien usa Python para apoyar
             // otro trabajo (público clave para talleres de automatización), y
             // distingue estudio, tesis, docencia, hackatones, código abierto y
-            // voluntariado. Las cuatro primeras son trabajo (ver WORK_CONTEXTS).
+            // voluntariado. Las dos primeras son trabajo (ver WORK_CONTEXTS). El
+            // trabajo independiente y el negocio propio no se repiten aquí: los
+            // preguntan P05 (a qué te dedicas) y P15 (para quién trabajaste).
             question(
                 "P08",
                 "¿En qué contextos usaste más Python en los últimos 12 meses?",
                 3,
-                "En el trabajo o una pasantía, en un rol técnico (programación, datos o sistemas)|En el trabajo o una pasantía, como apoyo a otras tareas (informes, hojas de cálculo, procesos)|Con clientes, como independiente|En mi propio negocio o emprendimiento|En clases o cursos|En mi tesis, investigación o proyecto de grado|Enseñando a otras personas|En proyectos personales o para practicar|En hackatones, retos o competencias|En proyectos de código abierto|En voluntariado o proyectos para la comunidad|Otro contexto",
+                "En el trabajo o una pasantía, en un rol técnico (programación, datos o sistemas)|En el trabajo o una pasantía, como apoyo a otras tareas (informes, hojas de cálculo, procesos)|En clases o cursos|En mi tesis, investigación o proyecto de grado|Enseñando a otras personas|En proyectos personales o para practicar|En hackatones, retos o competencias|En proyectos de código abierto|En voluntariado o proyectos para la comunidad|Otro contexto",
             ),
         ],
     },
     {
         // Tercera línea de la serie: import tú → tú.experiencia → tú.usa(python).
-        title: "tú.usa(python)",
-        codeTitle: true,
+        title: "Cómo usas Python",
+        code: "tú.usa(python)",
         description:
-            "Piensa en los últimos 12 meses. Cuenta todo, aunque no seas programador/a: los ejercicios de práctica y los scripts para tus informes también valen. Todo el mundo empezó con un print(\"Hola, mundo\").",
+            "Piensa en los últimos 12 meses. No hace falta ser programador/a: los ejercicios de práctica y los scripts para tus informes también valen. Todo el mundo empezó con un print(\"Hola, mundo\").",
         questions: [
             question(
                 "P09",
@@ -149,7 +153,7 @@ export const SURVEY_SECTIONS: SurveySection[] = [
                 "P10",
                 "¿A qué actividad dedicaste más tiempo con Python?",
                 1,
-                "Aprender a programar|Automatizar tareas o trabajar con hojas de cálculo|Desarrollar sitios web o API|Analizar o visualizar datos|Mover y transformar datos entre sistemas (ETL)|Entrenar modelos de aprendizaje automático|Crear aplicaciones con IA generativa (chatbots, asistentes o agentes)|Administrar sistemas o infraestructura|Probar software o hacer control de calidad|Enseñar|Investigar o hacer cálculo científico|Programar dispositivos o robots|Otra actividad",
+                "Aprender a programar|Automatizar tareas o trabajar con hojas de cálculo|Desarrollar sitios web o API|Analizar o visualizar datos|Mover y transformar datos entre sistemas (ETL)|Entrenar modelos de aprendizaje automático|Crear aplicaciones con IA generativa (chatbots, asistentes o agentes)|Administrar sistemas o infraestructura|Probar software o hacer control de calidad|Investigar o hacer cálculo científico|Programar dispositivos o robots|Otra actividad",
             ),
             question(
                 "P11",
@@ -178,14 +182,22 @@ export const SURVEY_SECTIONS: SurveySection[] = [
                 3,
                 "Entender conceptos o código|Generar código|Delegar tareas a un agente de IA|Corregir errores|Escribir pruebas|Documentar o revisar código|Otra tarea|!No usé asistentes de IA",
             ),
+            // Solo los recursos: las clases y los proyectos están en P08, la IA
+            // en P14 y las comunidades y talleres en P19.
+            question(
+                "P18",
+                "¿Qué recursos usaste para aprender Python?",
+                3,
+                "Cursos en línea|Videos o transmisiones|Documentación oficial|Libros o artículos|Otro recurso|!No estudié Python en ese periodo",
+            ),
         ],
     },
     {
         // Cuarta línea de la serie: el trabajo de hoy y el que se busca.
-        title: "tú.carrera",
-        codeTitle: true,
+        title: "Tu trabajo y tu carrera",
+        code: "tú.carrera",
         description:
-            "Tu trabajo con Python y lo que te ayudaría a crecer. Si hoy no trabajas con Python, también queremos saber qué te ayudaría. No revisamos currículums, prometido.",
+            "Tu trabajo con Python y lo que te ayudaría a crecer. Si hoy no trabajas con Python, también queremos saber qué te ayudaría. Esto no es una entrevista técnica: nadie te pedirá explicar el GIL.",
         questions: [
             question(
                 "P15",
@@ -193,11 +205,14 @@ export const SURVEY_SECTIONS: SurveySection[] = [
                 1,
                 "Solo para organizaciones o clientes en Panamá|Solo para organizaciones o clientes del exterior|Para organizaciones o clientes en Panamá y del exterior|Para mi propio negocio o producto|No hice trabajo remunerado con Python|Prefiero no responder",
             ),
+            // Sectores con peso en Panamá: el Canal y los puertos, la aviación (hub
+            // de Tocumen), la Zona Libre de Colón, la banca y los organismos
+            // internacionales. Energía, construcción, agro y ambiente van aparte.
             question(
                 "P16",
                 "¿En qué sector usaste más Python en ese trabajo?",
                 1,
-                "Tecnología o telecomunicaciones|Banca, seguros o finanzas|Logística, transporte marítimo, puertos o Canal|Comercio o distribución|Consultoría o servicios profesionales (legal, contable, auditoría)|Educación o investigación|Gobierno o servicios públicos|Organismos internacionales u ONG|Salud|Turismo|Energía o construcción|Agroindustria o ambiente|Otro sector|Prefiero no responder",
+                "Tecnología o software|Telecomunicaciones|Banca, seguros o finanzas|Logística, transporte marítimo, puertos o Canal|Aviación o transporte aéreo|Comercio, distribución o Zona Libre|Manufactura o industria|Consultoría o servicios profesionales (legal, contable, auditoría)|Marketing, publicidad o medios|Educación o investigación|Gobierno o servicios públicos|Organismos internacionales u ONG|Salud o farmacéutica|Turismo u hotelería|Energía o minería|Construcción o bienes raíces|Agroindustria o alimentos|Ambiente o sostenibilidad|Entretenimiento o videojuegos|Otro sector|Prefiero no responder",
             ),
             question(
                 "P17",
@@ -208,32 +223,32 @@ export const SURVEY_SECTIONS: SurveySection[] = [
         ],
     },
     {
-        title: "Aprendizaje y comunidad",
-        description: "Puedes responder aunque nunca hayas participado en una actividad de Python Panamá.",
+        // Última línea de la serie: una expresión que suma a la persona y la comunidad.
+        title: "Tú y la comunidad",
+        code: "tú + comunidad",
+        description:
+            "Python Panamá se construye en comunidad: con tus respuestas armamos los próximos PyCafés, talleres y meetups. ¿Aún no has ido a ninguno? Con más razón: queremos que el próximo sea para ti. Último bloque: lo que sigue es el return.",
         questions: [
-            question(
-                "P18",
-                "¿Cómo aprendiste Python principalmente en los últimos 12 meses?",
-                3,
-                "Clases en colegio, instituto o universidad|Cursos en línea|Videos o transmisiones|Documentación, libros o artículos|Asistentes de IA|Proyectos propios o del trabajo|Comunidades, talleres o mentoría|Otra vía|!No estudié Python en ese periodo",
-            ),
             question(
                 "P19",
                 "¿En qué actividades de Python Panamá participaste más en los últimos 12 meses?",
                 3,
-                "PyCon Panamá|PyCafés|Meetups|Python Route|Talleres o jornadas de código abierto|Otras actividades|!En ninguna, aunque conocía la comunidad|!No conocía Python Panamá",
+                "PyCon Panamá|PyCafés|Meetups|Python Route|Hacktoberfest o Hack Day|PyLadies Panamá|Talleres o cursos|Otras actividades|!Ninguna, pero conocía la comunidad|!No conocía Python Panamá",
             ),
+            // Además de lo externo (horario, distancia, costo), incluye lo que
+            // frena desde adentro: el nivel, la pena, la timidez, postergar. Verlo
+            // escrito ayuda a reconocerlo y nos dice qué formatos hacen falta.
             question(
                 "P20",
                 "¿Qué te dificulta participar en actividades de la comunidad?",
                 3,
-                "Horarios de trabajo o estudio|Distancia o transporte|Costo de participar|Conexión a internet o equipo|Responsabilidades de cuidado|Falta de accesibilidad|Nivel técnico de las actividades|Idioma|Me entero tarde|No encuentro temas de interés|Otro motivo|!Nada me lo dificulta",
+                "Horarios de trabajo o estudio|Distancia o transporte|Costo de participar|Conexión a internet o equipo|Responsabilidades de cuidado|Accesibilidad del lugar o material|Nivel técnico de las actividades|Siento que no tengo el nivel|Creo que no tengo nada que aportar|Me da pena hacer preguntas|Me cuesta hablar con gente nueva|Lo dejo para después|No conozco a nadie que vaya|Idioma|Me entero tarde|No encuentro temas de interés|Otro motivo|!Nada me lo dificulta",
             ),
             question(
                 "P21",
-                "¿Qué te gustaría practicar en los próximos seis meses?",
+                "¿Qué te gustaría aprender y practicar con la comunidad?",
                 3,
-                "Primeros pasos con Python|Automatización de Excel e informes|Análisis y visualización de datos|Datos abiertos de Panamá|Desarrollo web y API|IA y aprendizaje automático|Pruebas y calidad de código|Despliegue y nube|Contribuciones a código abierto|Python para docentes|Otro tema|!Ninguno por ahora",
+                "Primeros pasos con Python|Automatización de Excel e informes|Análisis y visualización de datos|Datos abiertos de Panamá|Desarrollo web y API|Aprendizaje automático|IA generativa y agentes|Pruebas y calidad de código|Despliegue y nube|Arduino, robótica o IoT|Contribuciones a código abierto|Python para docentes|Otro tema|!Ninguno por ahora",
             ),
             question(
                 "P22",
@@ -245,13 +260,13 @@ export const SURVEY_SECTIONS: SurveySection[] = [
                 "P23",
                 "¿Qué horarios te funcionan mejor para una sesión en vivo en hora de Panamá?",
                 3,
-                "Entre semana al mediodía|Entre semana después de las 6 p. m.|Sábado por la mañana|Sábado por la tarde|Domingo|Otro horario|!Ninguno",
+                "Entre semana al mediodía|Entre semana de 6 a 8 p. m.|Entre semana desde las 8 p. m.|Sábado por la mañana|Sábado por la tarde|Domingo|Otro horario|!Ninguno",
             ),
             question(
                 "P24",
                 "¿Por dónde te enteraste de esta encuesta?",
                 1,
-                "Python Panamá o PyCon Panamá|Universidad, instituto o colegio|Empresa o equipo de trabajo|Otra comunidad tecnológica|Redes sociales|Amistades o colegas|Otro canal",
+                "Python Panamá o PyCon Panamá|Universidad, instituto o colegio|Empresa o equipo de trabajo|Otra comunidad tecnológica|LinkedIn|Instagram, Facebook, X o TikTok|Grupos de WhatsApp o Telegram|Amistades o colegas|Otro canal",
             ),
         ],
     },
@@ -275,15 +290,14 @@ export const TIE = {
     online: "Participo en la comunidad Python Panamá desde otro país",
 };
 export const LAPSED = "Hace más de 12 meses";
-// Opciones de P08 que indican trabajo. Una pasantía o un emprendimiento pueden
-// no tener ingresos, así que solo CLIENT_WORK confirma que hubo trabajo pagado.
+// Opciones de P08 que indican trabajo. Una pasantía puede no tener ingresos,
+// por eso P15 conserva «No hice trabajo remunerado con Python».
 export const WORK_CONTEXTS = [
     "En el trabajo o una pasantía, en un rol técnico (programación, datos o sistemas)",
     "En el trabajo o una pasantía, como apoyo a otras tareas (informes, hojas de cálculo, procesos)",
-    "Con clientes, como independiente",
-    "En mi propio negocio o emprendimiento",
 ];
-const CLIENT_WORK = "Con clientes, como independiente";
+// Quien trabaja por su cuenta o tiene negocio lo dice en P05; también ve P15.
+export const SELF_EMPLOYED = "Trabajo de forma independiente o dirijo un negocio";
 
 // Respuestas de P15 que indican trabajo remunerado (y por eso muestran P16).
 export const PAID_FOR = [
@@ -293,6 +307,7 @@ export const PAID_FOR = [
     "Para mi propio negocio o producto",
 ];
 const JOB_SEEKER = "Busco empleo";
+const NO_PLANS = "No planeo participar";
 
 // ── Reglas de visibilidad ─────────────────────────────────────────────────
 // Quien dejó Python hace más de 12 meses no ve lo que pregunta por ese
@@ -314,13 +329,16 @@ export function questionApplies(q: SurveyQuestion, answers: Answers): boolean {
     if (q.id === "P25") return lapsed;
     if (lapsed && HIDDEN_WHEN_LAPSED.has(q.id)) return false;
     if (q.id === "P04") return tie(answers) === TIE.lives;
+    if (q.id === "P23") return picked(answers, "P22")[0] !== NO_PLANS;
     if (q.id === "P15") {
         // Si P08 se respondió sin ningún contexto de trabajo y sin llegar al
-        // tope, ya sabemos que no lo hubo. Si llegó al tope, el trabajo pudo
-        // quedar fuera por el límite, así que P15 se muestra.
+        // tope, ya sabemos que no lo hubo, salvo que P05 diga que la persona
+        // trabaja por su cuenta. Si llegó al tope, el trabajo pudo quedar fuera
+        // por el límite, así que P15 se muestra.
         const contexts = answers.P08 ?? [];
         const work = picked(answers, "P08").some((label) => WORK_CONTEXTS.includes(label));
-        return !contexts.length || contexts.length >= QUESTIONS.P08.max || work;
+        const selfEmployed = picked(answers, "P05")[0] === SELF_EMPLOYED;
+        return !contexts.length || contexts.length >= QUESTIONS.P08.max || work || selfEmployed;
     }
     if (q.id === "P16") {
         const paidFor = picked(answers, "P15")[0];
@@ -335,9 +353,6 @@ function hiddenOptions(q: SurveyQuestion, answers: Answers): Set<string> {
     const where = tie(answers);
     const abroad = where !== undefined && where !== TIE.lives;
     if (q.id === "P06" && isLapsed(answers)) hidden.add("Menos de 1 año");
-    if (q.id === "P15" && picked(answers, "P08").includes(CLIENT_WORK)) {
-        hidden.add("No hice trabajo remunerado con Python");
-    }
     if (q.id === "P17" && picked(answers, "P05")[0] === JOB_SEEKER) hidden.add("No es una meta actual");
     if (q.id === "P19" && where === TIE.online) hidden.add("No conocía Python Panamá");
     if (q.id === "P22") {
@@ -363,8 +378,8 @@ export function sectionApplies(sectionIndex: number, answers: Answers): boolean 
 }
 
 // Quita las respuestas de preguntas u opciones que ya no se muestran. Se repite
-// hasta que no cambie nada, porque unas reglas dependen de otras (P08 → P15 → P16,
-// P05 → P17).
+// hasta que no cambie nada, porque unas reglas dependen de otras (P05/P08 → P15 → P16,
+// P05 → P17, P22 → P23).
 export function cleanAnswers(answers: Answers): Answers {
     let current = answers;
     for (let round = 0; round < 5; round++) {
@@ -421,80 +436,133 @@ export function checkEligibility(answers: Answers): GateResult {
 }
 
 // Premios del sorteo: participa quien complete la encuesta y deje sus datos al
-// final. La cantidad de cada premio y las bases están por definir.
+// final. Las bases están en SurveyContact.tsx (sección plegable). Hay 1 Arduino
+// y 1 licencia; las camisetas y los stickers (byStock) se reparten según el
+// inventario, a criterio de Python Panamá. La fecha del sorteo está por confirmar.
 // featured: el premio mayor, que se destaca con una etiqueta. icon: Font Awesome.
-export type Prize = { name: string; detail: string; icon: string; featured?: boolean };
+export type Prize = { name: string; detail: string; icon: string; featured?: boolean; byStock?: boolean };
 
 export const PRIZES: Prize[] = [
     { name: "Un Arduino", detail: "Premio mayor", icon: "fa-microchip", featured: true },
     { name: "Una licencia de JetBrains", detail: "IDE profesional, como PyCharm", icon: "fa-laptop-code" },
-    { name: "Camisetas de PyCon Panamá", detail: "Edición 2026", icon: "fa-shirt" },
-    { name: "Stickers", detail: "Python Panamá y PyLadies", icon: "fa-note-sticky" },
+    { name: "Camisetas de PyCon Panamá", detail: "Edición 2026", icon: "fa-shirt", byStock: true },
+    { name: "Stickers", detail: "Python Panamá y PyLadies", icon: "fa-note-sticky", byStock: true },
 ];
 
 // Minutos estimados por sección, para mostrar cuánto falta.
 export const SECTION_MINUTES = [1, 1, 2, 1, 2];
 
-// Contacto opcional, guardado aparte de las respuestas. Cada persona elige por
-// separado participar en el sorteo y recibir los resultados.
-export type Contact = { name: string; email: string; raffle: boolean; results: boolean };
+// Cierre de la encuesta: el 15 de enero de 2027 a medianoche, hora de Panamá
+// (UTC−5, sin horario de verano). Debe coincidir con encuesta_estado_python_2027_config.cierre
+// en Supabase, que rechaza los envíos posteriores.
+export const SURVEY_CLOSES_AT = "2027-01-16T00:00:00-05:00";
+export const SURVEY_CLOSES_LABEL = "15 de enero de 2027";
 
-export const EMPTY_CONTACT: Contact = { name: "", email: "", raffle: false, results: false };
-
-export type ContactErrors = Partial<Record<keyof Contact | "purpose", string>>;
-
-function normalizeName(name: string): string {
-    return name.trim().replace(/\s+/g, " ");
+export function isSurveyClosed(now: Date = new Date()): boolean {
+    return now.getTime() >= new Date(SURVEY_CLOSES_AT).getTime();
 }
 
-// Los datos son opcionales: si se deja todo en blanco no hay error. Si se
-// empieza a llenarlos, deben estar completos.
+// Reglas del sorteo que se muestran en las bases. Los contactos se borran
+// RETENTION_DAYS días después de entregar los premios (Supabase lo hace solo:
+// ver _borrar_contactos_estado_python_2027).
+export const RAFFLE_REPLY_DAYS = 7;
+export const RETENTION_DAYS = 30;
+
+// Contacto opcional, guardado aparte de las respuestas. Solo sirve para el
+// sorteo: los resultados no se envían por correo a quienes participan.
+export type Contact = { name: string; email: string; raffle: boolean };
+
+export const EMPTY_CONTACT: Contact = { name: "", email: "", raffle: false };
+
+export type ContactErrors = Partial<Record<"name" | "email", string>>;
+
+// Solo un correo: usuario@dominio.ext. El usuario admite letras, números y
+// . _ % + - (sin empezar con + o -, que una hoja de cálculo leería como
+// fórmula, ni empezar, terminar o repetir el punto); el dominio, partes de
+// letras, números y guiones separadas por puntos; la extensión, solo letras
+// (2 o más). Así no pasan textos sueltos («ana»), números («12345») ni
+// casi-correos («ana@gmail», «ana@123.45», «ana..p@gmail.com»). Debe
+// coincidir con _guardar_contacto_estado_python_2027 en Supabase.
+const EMAIL_RE =
+    /^[A-Za-z0-9_%][A-Za-z0-9_%+-]*(?:\.[A-Za-z0-9_%+-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$/;
+
+// Nombre: letras (con tildes y diéresis), espacios, apóstrofo, guion y punto,
+// empezando por una letra. Igual que en Supabase: nada de fórmulas, HTML,
+// números ni caracteres invisibles.
+const NAME_RE = /^\p{L}[\p{L} '’.-]*$/u;
+
+export function isEmail(value: string): boolean {
+    return value.length <= 254 && EMAIL_RE.test(value);
+}
+
+// Mientras se escribe: un correo nunca lleva espacios, así que se quitan.
+export function cleanEmailInput(value: string): string {
+    return value.replace(/\s+/g, "");
+}
+
+export function emailError(value: string): string | undefined {
+    const email = value.trim();
+    if (!email) return "Escribe tu correo electrónico.";
+    if (!email.includes("@")) return "Escribe un correo con @, por ejemplo nombre@gmail.com.";
+    if (!isEmail(email)) return "Revisa el correo: debe verse como nombre@dominio.com.";
+    return undefined;
+}
+
+// NFC: «José» escrito con el acento aparte queda igual que con «é».
+function normalizeName(name: string): string {
+    return name.normalize("NFC").trim().replace(/\s+/g, " ");
+}
+
+// Los datos son opcionales. El nombre y el correo solo se muestran (y solo se
+// validan) cuando la persona marca el sorteo; sin marcarlo no se envía
+// contacto aunque haya texto en los campos (ver hasContact).
 export function validateContact(contact: Contact): ContactErrors {
+    if (!contact.raffle) return {};
     const name = normalizeName(contact.name);
     const email = contact.email.trim();
-    const touched = Boolean(name || email || contact.raffle || contact.results);
-    if (!touched) return {};
     const errors: ContactErrors = {};
     if (!name) errors.name = "Escribe tu nombre y apellido.";
     else if (!/^\S+ \S/.test(name)) errors.name = "Escribe también tu apellido.";
     else if (name.length > 150) errors.name = "El nombre admite un máximo de 150 caracteres.";
-    if (!email) errors.email = "Escribe tu correo electrónico.";
-    else if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        errors.email = "Revisa el correo: parece incompleto.";
-    }
-    if (!contact.raffle && !contact.results) {
-        errors.purpose = "Marca al menos una opción: el sorteo o los resultados.";
-    }
+    else if (!NAME_RE.test(name)) errors.name = "Escribe tu nombre solo con letras (puedes usar espacios, guiones y apóstrofos).";
+    const problem = emailError(email);
+    if (problem) errors.email = problem;
     return errors;
 }
 
 export function hasContact(contact: Contact): boolean {
-    return Boolean(normalizeName(contact.name) && contact.email.trim() && (contact.raffle || contact.results));
+    return Boolean(normalizeName(contact.name) && isEmail(contact.email.trim()) && contact.raffle);
 }
 
 export type ContactPayload = {
     nombre: string;
     email: string;
-    sorteo: boolean;
-    resultados: boolean;
-    mayor_de_edad: true;
+    sorteo: true;
 };
 
-// Contacto para Supabase. La mayoría de edad la confirma P01: los menores no
-// llegan a enviar la encuesta.
+// Contacto para Supabase. La mayoría de edad no se envía: la garantiza P01,
+// que el servidor valida antes de guardar el contacto.
 export function buildContact(contact: Contact): ContactPayload | null {
     if (!hasContact(contact)) return null;
     return {
         nombre: normalizeName(contact.name),
         email: contact.email.trim(),
-        sorteo: contact.raffle,
-        resultados: contact.results,
-        mayor_de_edad: true,
+        sorteo: true,
     };
 }
 
+// Respuesta de submit_estado_python_2027: {"ok": true} o {"ok": false,
+// "error": "..."}. Los rechazos no llegan como error de red para que el
+// servidor pueda registrar el incidente; aquí se convierten en error.
+// Devuelve el mensaje del rechazo, o null si el envío se guardó.
+export function submissionRejection(data: unknown): string | null {
+    if (typeof data === "object" && data !== null && "ok" in data && data.ok === true) return null;
+    const error = typeof data === "object" && data !== null && "error" in data ? data.error : undefined;
+    return typeof error === "string" && error ? error : "Envío no válido";
+}
+
 // Versión del cuestionario que se guarda con cada envío.
-export const SURVEY_VERSION = "2027-piloto-0.4";
+export const SURVEY_VERSION = "2027-piloto-0.9";
 
 export type Submission = {
     version: string;

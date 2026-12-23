@@ -29,8 +29,13 @@
 .survey-body { background: #f2f6fa; color: #142e47; padding: clamp(1.5rem, 4vw, 2.5rem) 0 4rem; }
 .survey-body h2 { color: #142a4b; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800; margin: 1.2rem 0 0.4rem; }
 .survey-body h2:focus { outline: none; }
-/* Títulos que son código («import tú»). */
-.survey-body h2.survey-title-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-weight: 700; letter-spacing: -0.01em; }
+/* «Volver al __init__» del cierre: el código hereda el color del botón. */
+.survey-button code { background: none; color: inherit; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 0.95em; padding: 0; }
+/* Línea de código encima del título de cada sección («import tú»). */
+.survey-section-code { color: #08796f; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 0.95rem; font-weight: 700; margin: 1.4rem 0 0; }
+.survey-section-code + h2 { margin-top: 0.15rem; }
+/* Títulos que son código («return gracias»). */
+.survey-prize-card h3.survey-title-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-weight: 700; letter-spacing: -0.01em; }
 .survey-description { color: #3d566f; margin-bottom: 0.5rem; }
 .survey-progress-meta { color: #486079; display: flex; font-size: 0.9rem; font-weight: 600; justify-content: space-between; margin-bottom: 0.4rem; }
 .survey-progress { background: #dbe6ef; border-radius: 999px; height: 8px; overflow: hidden; }
@@ -59,9 +64,21 @@
 .survey-prize-card > p { color: #3d566f; font-size: 0.95rem; }
 .survey-fields { display: grid; gap: 0.8rem; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin: 0.8rem 0; }
 .survey-field label { display: block; font-weight: 700; margin-bottom: 0.3rem; }
-.survey-consent { border: 0; padding: 0.4rem 0; }
-.survey-consent:hover, .survey-consent:has(:checked) { background: transparent; }
+.survey-purposes .survey-consent + .survey-consent { margin-top: 0.4rem; }
+.survey-consent strong { display: block; font-weight: 700; }
+.survey-consent small { color: #5b7189; display: block; font-size: 0.85rem; margin-top: 0.1rem; }
+.survey-prize-kicker { font-size: 0.82rem; font-weight: 800; letter-spacing: 0.04em; margin: 0 0 0.5rem; text-transform: uppercase; }
 .survey-fine-print { color: #5b7189; font-size: 0.88rem; margin: 0.4rem 0 0; }
+.survey-privacy { border-top: 1px solid #dbe6ef; margin-top: 0.9rem; padding-top: 0.7rem; }
+.survey-privacy p { margin: 0; }
+.survey-privacy .survey-privacy-title { color: #3d566f; font-weight: 700; margin-bottom: 0.35rem; }
+.survey-privacy ul { margin: 0 0 0.35rem; padding-left: 1.1rem; }
+.survey-privacy li { line-height: 1.45; margin-bottom: 0.2rem; }
+.survey-rules { margin-top: 0.6rem; }
+.survey-rules summary { color: #3d566f; cursor: pointer; font-weight: 700; }
+.survey-rules summary:focus-visible { outline: 2px solid #3d566f; outline-offset: 2px; }
+.survey-rules ul { margin: 0.4rem 0 0; padding-left: 1.1rem; }
+.survey-rules li { line-height: 1.45; margin-bottom: 0.2rem; }
 
 .survey-button, .survey-clear { background: #125574; border: 0; border-radius: 9px; color: #fff; cursor: pointer; font-weight: 700; padding: 0.8rem 1.4rem; }
 .survey-button:hover { background: #0d4560; }
@@ -73,6 +90,8 @@
 .survey-error:empty { display: none; }
 .survey-nav { display: flex; gap: 0.6rem; justify-content: space-between; margin-top: 1.5rem; }
 .survey-nav .survey-button:last-child { margin-left: auto; min-width: 160px; }
+.survey-shared-device { margin: 1rem auto 0; max-width: 34rem; }
+.survey-shared-device .survey-clear { display: inline; font-size: inherit; margin: 0; padding: 0; text-align: inherit; }
 .survey-ending { background: #fff; border: 1px solid #ccdbe7; border-radius: 14px; padding: 2rem 1.5rem; text-align: center; }
 .survey-ending-icon { color: #08796f; font-size: 2.6rem; }
 .survey-purposes { border: 0; margin: 0.8rem 0 0; min-width: 0; padding: 0; }

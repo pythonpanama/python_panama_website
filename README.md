@@ -89,7 +89,7 @@ Las variables `VITE_*` son públicas en el bundle. El navegador no tiene permiso
 | `/blog` | Noticias y crónicas de eventos |
 | `/patrocinadores` | Opciones de patrocinio (comunidad, formación y conferencia) |
 | `/quiero-ayudar` | Cómo participar como voluntario |
-| `/encuestas/estado-python-panama-2027` | Encuesta sobre el estado de Python en Panamá |
+| `/encuestas/panorama-2027` | Encuesta sobre el estado de Python en Panamá |
 | `/merch` | Mercancía de la comunidad |
 | `/codigo-de-conducta` | Código de conducta |
 | `/contacto` | Redes sociales y canales oficiales |
