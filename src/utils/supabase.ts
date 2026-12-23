@@ -7,7 +7,7 @@ export function getSupabase() {
     return createPublicClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_ANON_KEY);
 }
 
-// Encuesta Estado de Python en Panamá: proyecto propio, estado-python-panama.
+// Encuesta Panorama de Python en Panamá: proyecto propio, estado-python-panama.
 export function getSurveySupabase() {
     return createPublicClient(
         import.meta.env.VITE_SURVEY_SUPABASE_URL,

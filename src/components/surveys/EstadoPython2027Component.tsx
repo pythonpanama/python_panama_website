@@ -10,22 +10,40 @@ import {
     SurveyQuestion,
     buildSubmission,
     checkEligibility,
+    cleanAnswers,
     hasContact,
-    sectorApplies,
+    questionApplies,
+    sectionApplies,
     selectionHint,
     toggleOption,
+    usesDropdown,
     validateContact,
+    visibleOptions,
+    type ContactErrors,
 } from "./estadoPython2027Survey";
+import { ContactFields } from "./SurveyContact";
 
-const INELIGIBLE_MESSAGE =
-    "Gracias por tu interés. Esta edición está dirigida a mayores de edad que viven, estudian o trabajan en Panamá y han usado Python en los últimos 12 meses.";
+// Enfoca el primer campo con error, en el orden en que aparecen.
+function focusFirstError(idPrefix: string, errors: ContactErrors) {
+    const order: (keyof ContactErrors)[] = ["name", "email", "purpose"];
+    const first = order.find((field) => errors[field]);
+    if (!first) return;
+    const target = first === "purpose" ? "raffle" : first;
+    document.getElementById(`${idPrefix}-${target}`)?.focus();
+}
+
+// Pantalla para quien no cumple los filtros (P01–P03). Debe coincidir con las
+// opciones marcadas con «#» en estadoPython2027Survey.ts.
+const INELIGIBLE_TEXT =
+    "Esta encuesta es para personas mayores de edad, con vínculo con Panamá o con la comunidad Python Panamá, que hayan usado Python alguna vez.";
+
+// sent: envió la encuesta · ineligible: no cumple los filtros. Solo participa
+// en el sorteo quien completa la encuesta y deja sus datos al final.
+type Ending = { kind: "sent"; raffle: boolean; results: boolean } | { kind: "ineligible" };
 
 // El avance se guarda en sessionStorage: sobrevive a una recarga accidental,
 // pero se borra al cerrar la pestaña y al terminar.
 const STORAGE_KEY = "estado-python-2027";
-
-// Las listas largas de una sola opción (provincias) se muestran como desplegable.
-const SELECT_THRESHOLD = 12;
 
 type Saved = { step: number; answers: Answers; contact: Contact };
 
@@ -35,6 +53,27 @@ function loadSaved(): Saved | null {
         return raw ? (JSON.parse(raw) as Saved) : null;
     } catch {
         return null;
+    }
+}
+
+// Marca en localStorage de que este navegador ya envió la encuesta. Frena los
+// duplicados accidentales; quien comparte el equipo puede responder de nuevo.
+const SENT_KEY = "estado-python-2027-enviada";
+
+function readSentMark(): boolean {
+    try {
+        return window.localStorage.getItem(SENT_KEY) !== null;
+    } catch {
+        return false;
+    }
+}
+
+function writeSentMark(sent: boolean) {
+    try {
+        if (sent) window.localStorage.setItem(SENT_KEY, new Date().toISOString());
+        else window.localStorage.removeItem(SENT_KEY);
+    } catch {
+        // Sin almacenamiento la marca no se guarda; la encuesta sigue funcionando.
     }
 }
 
@@ -65,19 +104,24 @@ export function EstadoPython2027Component() {
     const [answers, setAnswers] = useState<Answers>({});
     const [contact, setContact] = useState<Contact>(EMPTY_CONTACT);
     const [errors, setErrors] = useState<Record<string, string>>({});
-    const [ending, setEnding] = useState<{ title: string; withPrize: boolean } | null>(null);
+    const [ending, setEnding] = useState<Ending | null>(null);
     const [restored, setRestored] = useState(false);
     const [sending, setSending] = useState(false);
     const [submitFailure, setSubmitFailure] = useState("");
+    const [alreadySent, setAlreadySent] = useState(false);
     const headingRef = useRef<HTMLHeadingElement>(null);
     const firstRender = useRef(true);
 
     // Recupera el avance después de montar, para no romper el prerenderizado.
     useEffect(() => {
+        if (readSentMark()) {
+            setAlreadySent(true);
+            return;
+        }
         const saved = loadSaved();
         if (saved && saved.step >= 0 && saved.step < SURVEY_SECTIONS.length) {
             setStep(saved.step);
-            setAnswers(saved.answers ?? {});
+            setAnswers(cleanAnswers(saved.answers ?? {}));
             setContact({ ...EMPTY_CONTACT, ...saved.contact });
             setRestored(saved.step > 0);
         }
@@ -102,18 +146,26 @@ export function EstadoPython2027Component() {
     }, [step, ending]);
 
     const section = SURVEY_SECTIONS[step];
-    const total = SURVEY_SECTIONS.length;
-    const minutesLeft = SECTION_MINUTES.slice(step).reduce((sum, m) => sum + m, 0);
+    // Secciones que le tocan a esta persona: quien dejó Python se salta
+    // la sección 3, «tú.usa(python)». El avance y los minutos se cuentan sobre estas.
+    const activeSections = SURVEY_SECTIONS.flatMap((_, i) => (i === 0 || sectionApplies(i, answers) ? [i] : []));
+    const position = Math.max(activeSections.indexOf(step), 0);
+    const total = activeSections.length;
+    const isLast = position === total - 1;
+    const minutesLeft = activeSections.slice(position).reduce((sum, i) => sum + SECTION_MINUTES[i], 0);
+    // La portada muestra la encuesta completa, sin depender de lo que se marque.
     const totalMinutes = SECTION_MINUTES.reduce((sum, m) => sum + m, 0);
-    const percent = Math.round((step / total) * 100);
-    const entered = hasContact(contact);
+    const percent = Math.round((position / total) * 100);
+    const fullHero = step === 0 && !ending && !alreadySent;
 
+    // Cada cambio pasa por cleanAnswers: si una respuesta oculta preguntas u
+    // opciones (por ejemplo, P03 = «Hace más de 12 meses»), lo que ya se había
+    // marcado en ellas se borra y no llega al envío.
     function setAnswer(id: string, selection: number[]) {
         setAnswers((prev) => {
             const next = { ...prev, [id]: selection };
             if (!selection.length) delete next[id];
-            if (id === "P15" && !sectorApplies(next)) delete next.P16;
-            return next;
+            return cleanAnswers(next);
         });
     }
 
@@ -125,15 +177,22 @@ export function EstadoPython2027Component() {
 
     function updateContact(field: keyof Contact, value: string | boolean) {
         setContact((prev) => ({ ...prev, [field]: value }));
-        setErrors((prev) => ({ ...prev, [`contact-${field}`]: "" }));
+        const key = field === "raffle" || field === "results" ? "purpose" : field;
+        setErrors((prev) => ({ ...prev, [`contact-${key}`]: "" }));
     }
 
-    function finish(title: string, withPrize: boolean) {
+    const contactErrors: ContactErrors = {
+        name: errors["contact-name"],
+        email: errors["contact-email"],
+        purpose: errors["contact-purpose"],
+    };
+
+    function finish(result: Ending) {
         clearSaved();
         setAnswers({});
         setContact(EMPTY_CONTACT);
         setErrors({});
-        setEnding({ title, withPrize });
+        setEnding(result);
     }
 
     async function submit() {
@@ -144,7 +203,9 @@ export function EstadoPython2027Component() {
                 p_envio: buildSubmission(answers, contact),
             });
             if (error) throw error;
-            finish("¡Gracias por completar la encuesta!", entered);
+            writeSentMark(true);
+            const withContact = hasContact(contact);
+            finish({ kind: "sent", raffle: withContact && contact.raffle, results: withContact && contact.results });
         } catch (error) {
             setSubmitFailure(submitError(error));
         } finally {
@@ -158,26 +219,27 @@ export function EstadoPython2027Component() {
             const gate = checkEligibility(answers);
             if (gate.status === "missing") {
                 setErrors((prev) => ({ ...prev, [gate.id]: "Selecciona una opción para continuar." }));
-                document.querySelector<HTMLInputElement>(`#${gate.id} input`)?.focus();
+                document.querySelector<HTMLElement>(`#${gate.id} input, #${gate.id} select`)?.focus();
                 return;
             }
-            // Sin elegibilidad, el contacto también se descarta.
-            if (gate.status === "ineligible") return finish(INELIGIBLE_MESSAGE, false);
-
-            const contactErrors = validateContact(contact);
-            const fields = Object.keys(contactErrors) as (keyof Contact)[];
-            if (fields.length) {
+            if (gate.status === "ineligible") return finish({ kind: "ineligible" });
+        }
+        if (isLast) {
+            // El contacto es opcional, pero si se empezó a llenar debe estar completo.
+            const found = validateContact(contact);
+            if (Object.keys(found).length) {
                 setErrors((prev) => ({
                     ...prev,
-                    ...Object.fromEntries(fields.map((f) => [`contact-${f}`, contactErrors[f] ?? ""])),
+                    "contact-name": found.name ?? "",
+                    "contact-email": found.email ?? "",
+                    "contact-purpose": found.purpose ?? "",
                 }));
-                document.getElementById(`contact-${fields[0]}`)?.focus();
-                return;
+                return focusFirstError("contact", found);
             }
+            return void submit();
         }
-        if (step === total - 1) return void submit();
         setRestored(false);
-        setStep(step + 1);
+        setStep(activeSections[position + 1]);
     }
 
     function renderQuestion(q: SurveyQuestion) {
@@ -185,9 +247,11 @@ export function EstadoPython2027Component() {
         const required = step === 0;
         const error = errors[q.id];
 
-        if (q.max === 1 && q.options.length > SELECT_THRESHOLD) {
+        const visible = visibleOptions(q, answers);
+
+        if (usesDropdown(q)) {
             return (
-                <div key={q.id} id={q.id} className="survey-question">
+                <div key={q.id} id={q.id} className="survey-question" aria-invalid={error ? true : undefined}>
                     <label className="survey-legend" htmlFor={`${q.id}-select`}>
                         {q.label}
                     </label>
@@ -196,34 +260,41 @@ export function EstadoPython2027Component() {
                         id={`${q.id}-select`}
                         className="survey-select"
                         value={selected[0] ?? ""}
-                        onChange={(e) => setAnswer(q.id, e.target.value === "" ? [] : [Number(e.target.value)])}
+                        aria-describedby={`${q.id}-error`}
+                        onChange={(e) => {
+                            setErrors((prev) => ({ ...prev, [q.id]: "" }));
+                            setAnswer(q.id, e.target.value === "" ? [] : [Number(e.target.value)]);
+                        }}
                     >
                         <option value="">Selecciona una opción</option>
-                        {q.options.map((option, index) => (
-                            <option key={option.label} value={index}>
-                                {option.label}
+                        {visible.map((index) => (
+                            <option key={q.options[index].label} value={index}>
+                                {q.options[index].label}
                             </option>
                         ))}
                     </select>
+                    <strong id={`${q.id}-error`} className="survey-error" role="alert">
+                        {error}
+                    </strong>
                 </div>
             );
         }
 
-        const compact = q.options.every((o) => o.label.length <= 34) && q.options.length > 3;
+        const compact = visible.every((i) => q.options[i].label.length <= 34) && visible.length > 3;
         return (
             <fieldset key={q.id} id={q.id} className="survey-question" aria-invalid={error ? true : undefined}>
                 <legend className="survey-legend">{q.label}</legend>
                 <div className="survey-hint">{selectionHint(q, required)}</div>
                 <div className={compact ? "survey-options survey-options-grid" : "survey-options"}>
-                    {q.options.map((option, index) => (
-                        <label key={option.label} className="survey-option">
+                    {visible.map((index) => (
+                        <label key={q.options[index].label} className="survey-option">
                             <input
                                 type={q.max === 1 ? "radio" : "checkbox"}
                                 name={q.id}
                                 checked={selected.includes(index)}
                                 onChange={() => choose(q, index)}
                             />
-                            <span>{option.label}</span>
+                            <span>{q.options[index].label}</span>
                         </label>
                     ))}
                 </div>
@@ -242,125 +313,141 @@ export function EstadoPython2027Component() {
     function renderContact() {
         return (
             <section className="survey-prize-card" aria-labelledby="survey-prize-title">
-                <h3 id="survey-prize-title">Participa por los obsequios · Opcional</h3>
+                <h3 id="survey-prize-title">Sorteo y resultados · Opcional</h3>
                 <p>
-                    Deja tu nombre y correo, termina la encuesta y entras al sorteo. Usaremos estos
-                    datos solo para avisarte y entregarte el obsequio. Se guardan aparte de tus
-                    respuestas, que siguen siendo anónimas.
+                    Deja tu nombre y tu correo si quieres participar en el sorteo o recibir los resultados de la
+                    encuesta.
                 </p>
-                <div className="survey-fields">
-                    <div className="survey-field">
-                        <label htmlFor="contact-name">Nombre</label>
-                        <input
-                            id="contact-name"
-                            type="text"
-                            autoComplete="name"
-                            maxLength={150}
-                            value={contact.name}
-                            onChange={(e) => updateContact("name", e.target.value)}
-                            aria-invalid={errors["contact-name"] ? true : undefined}
-                            aria-describedby="contact-name-error"
-                        />
-                        <strong id="contact-name-error" className="survey-error" role="alert">
-                            {errors["contact-name"]}
-                        </strong>
-                    </div>
-                    <div className="survey-field">
-                        <label htmlFor="contact-email">Correo electrónico</label>
-                        <input
-                            id="contact-email"
-                            type="email"
-                            inputMode="email"
-                            autoComplete="email"
-                            maxLength={254}
-                            value={contact.email}
-                            onChange={(e) => updateContact("email", e.target.value)}
-                            aria-invalid={errors["contact-email"] ? true : undefined}
-                            aria-describedby="contact-email-error"
-                        />
-                        <strong id="contact-email-error" className="survey-error" role="alert">
-                            {errors["contact-email"]}
-                        </strong>
-                    </div>
-                </div>
-                <label className="survey-option survey-consent">
-                    <input
-                        id="contact-consent"
-                        type="checkbox"
-                        checked={contact.consent}
-                        onChange={(e) => updateContact("consent", e.target.checked)}
-                    />
-                    <span>
-                        Acepto que Python Panamá me contacte por correo solo para el sorteo y la
-                        entrega de obsequios de esta encuesta.
-                    </span>
-                </label>
-                <strong className="survey-error" role="alert">
-                    {errors["contact-consent"]}
-                </strong>
+                <ContactFields contact={contact} errors={contactErrors} onChange={updateContact} idPrefix="contact" />
                 <p className="survey-fine-print">
-                    Si prefieres no participar, deja estos campos vacíos y continúa.
+                    Si prefieres no dejar tus datos, deja estos campos vacíos y envía tus respuestas.
                 </p>
             </section>
         );
     }
 
+    function contactOutcome(raffle: boolean, results: boolean) {
+        return (
+            <>
+                {raffle && <p>Ya participas en el sorteo. Si ganas, te escribiremos al correo que dejaste.</p>}
+                {results && <p>Te enviaremos los resultados al correo que dejaste cuando estén listos.</p>}
+            </>
+        );
+    }
+
     return (
         <main className="survey-page">
-            <section className="survey-hero">
+            {/* La portada completa solo se muestra en la primera sección; en las
+                demás queda compacta para que las preguntas se vean enseguida. */}
+            <section className={fullHero ? "survey-hero" : "survey-hero survey-hero-compact"}>
                 <div className="container">
-                    <span className="survey-kicker">Encuesta · Piloto 2027</span>
-                    <h1>Estado de Python en Panamá</h1>
-                    <p>
-                        Cuéntanos cómo usas Python y qué te ayudaría a avanzar. Con tus respuestas
-                        planificamos los talleres, meetups y PyCon Panamá.
-                    </p>
-                    <ul className="survey-facts" aria-label="Datos de la encuesta">
-                        <li>
-                            <i className="fa-regular fa-clock" aria-hidden="true" /> {totalMinutes} minutos
-                        </li>
-                        <li>
-                            <i className="fa-solid fa-list-check" aria-hidden="true" /> {total} secciones
-                        </li>
-                        <li>
-                            <i className="fa-solid fa-user-shield" aria-hidden="true" /> Respuestas anónimas
-                        </li>
-                    </ul>
-                    <div className="survey-prizes">
-                        <span className="survey-prizes-title">
-                            <i className="fa-solid fa-gift" aria-hidden="true" /> Obsequios por completarla
-                        </span>
-                        <ul>
-                            {PRIZES.map((prize) => (
-                                <li key={prize.name}>
-                                    <strong>{prize.name}</strong>
-                                    <span>{prize.detail}</span>
+                    <span className="survey-kicker">Encuesta 2027</span>
+                    <h1>Panorama de Python en Panamá</h1>
+                    {fullHero && (
+                        <>
+                            <p className="survey-lema">
+                                Python en la era de la Inteligencia Artificial. Construir. Comprender. Transformar.
+                            </p>
+                            <p>
+                                Cuéntanos cómo usas Python y descubre cómo se compara tu experiencia con la de
+                                otras personas en Panamá. Compartiremos los resultados con quienes participen.
+                            </p>
+                            <ul className="survey-facts" aria-label="Datos de la encuesta">
+                                <li>
+                                    <i className="fa-regular fa-clock" aria-hidden="true" /> {totalMinutes} minutos
                                 </li>
-                            ))}
-                        </ul>
-                    </div>
-                    <p className="survey-notice">
-                        Participa en el sorteo quien deje su nombre y correo y envíe la encuesta. Un
-                        correo cuenta una sola vez. Publicaremos las bases antes del sorteo.
-                    </p>
+                                <li>
+                                    <i className="fa-solid fa-list-check" aria-hidden="true" /> {SURVEY_SECTIONS.length} secciones
+                                </li>
+                                <li>
+                                    <i className="fa-solid fa-user-shield" aria-hidden="true" /> Respuestas anónimas
+                                </li>
+                            </ul>
+                            <div className="survey-prizes">
+                                <p className="survey-prizes-title" id="survey-prizes-title">
+                                    <i className="fa-solid fa-gift" aria-hidden="true" /> Participa en el sorteo de
+                                </p>
+                                <ul aria-labelledby="survey-prizes-title">
+                                    {PRIZES.map((prize) => (
+                                        <li
+                                            key={prize.name}
+                                            className={prize.featured ? "survey-prize survey-prize-featured" : "survey-prize"}
+                                        >
+                                            <span className="survey-prize-icon" aria-hidden="true">
+                                                <i className={`fa-solid ${prize.icon}`} />
+                                            </span>
+                                            <span className="survey-prize-text">
+                                                <strong>{prize.name}</strong>
+                                                {prize.featured ? (
+                                                    <span className="survey-prize-badge">{prize.detail}</span>
+                                                ) : (
+                                                    <span>{prize.detail}</span>
+                                                )}
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                            <p className="survey-notice">
+                                Los premios son limitados. Participa quien complete la encuesta y deje su
+                                nombre y su correo al final. Cada correo participa una sola vez.
+                            </p>
+                        </>
+                    )}
                 </div>
             </section>
 
             <section className="survey-body">
                 <div className="container">
-                    {ending ? (
+                    {alreadySent && !ending ? (
                         <div className="survey-ending">
                             <i className="fa-solid fa-circle-check survey-ending-icon" aria-hidden="true" />
                             <h2 ref={headingRef} tabIndex={-1}>
-                                {ending.title}
+                                Ya recibimos tu respuesta
                             </h2>
-                            <p>Recibimos tus respuestas. Nos ayudan a planificar lo que viene para la comunidad.</p>
-                            {ending.withPrize && (
-                                <p>
-                                    Ya participas por los obsequios. Si ganas, te escribiremos al correo
-                                    que dejaste.
-                                </p>
-                            )}
+                            <p>Esta encuesta ya se envió desde este dispositivo. ¡Gracias por participar!</p>
+                            <a className="survey-button" href="/">
+                                Volver al inicio
+                            </a>
+                            <p className="survey-fine-print">
+                                ¿Otra persona usa este dispositivo?{" "}
+                                <button
+                                    type="button"
+                                    className="survey-clear"
+                                    onClick={() => {
+                                        writeSentMark(false);
+                                        setAlreadySent(false);
+                                    }}
+                                >
+                                    Responder como otra persona
+                                </button>
+                            </p>
+                        </div>
+                    ) : ending?.kind === "ineligible" ? (
+                        <div className="survey-ending">
+                            <i className="fa-solid fa-hand-holding-heart survey-ending-icon" aria-hidden="true" />
+                            <h2 ref={headingRef} tabIndex={-1}>
+                                Gracias por tu interés
+                            </h2>
+                            <p>{INELIGIBLE_TEXT}</p>
+                            <p>Si quieres empezar con Python, te esperamos en nuestros cursos y talleres.</p>
+                            <div className="survey-ending-actions">
+                                <a className="survey-button" href="/formacion">
+                                    Conoce los cursos y talleres
+                                </a>
+                                <a className="survey-button survey-button-secondary" href="/">
+                                    Volver al inicio
+                                </a>
+                            </div>
+                        </div>
+                    ) : ending ? (
+                        <div className="survey-ending">
+                            <i className="fa-solid fa-circle-check survey-ending-icon" aria-hidden="true" />
+                            <h2 ref={headingRef} tabIndex={-1}>
+                                ¡Gracias por completar la encuesta!
+                            </h2>
+                            <p>Recibimos tus respuestas.</p>
+                            {contactOutcome(ending.raffle, ending.results)}
                             <a className="survey-button" href="/">
                                 Volver al inicio
                             </a>
@@ -368,7 +455,7 @@ export function EstadoPython2027Component() {
                     ) : (
                         <>
                             <div className="survey-progress-meta">
-                                <span>{`Sección ${step + 1} de ${total}`}</span>
+                                <span>{`Sección ${position + 1} de ${total}`}</span>
                                 <span>{minutesLeft <= 1 ? "Menos de 1 minuto" : `Unos ${minutesLeft} minutos`}</span>
                             </div>
                             <div
@@ -388,25 +475,17 @@ export function EstadoPython2027Component() {
                                 </p>
                             )}
 
-                            {step > 0 && entered && (
-                                <p className="survey-entered">
-                                    <i className="fa-solid fa-gift" aria-hidden="true" /> Estás participando por
-                                    los obsequios. Termina la encuesta para que cuente.
-                                </p>
-                            )}
-
-                            <h2 ref={headingRef} tabIndex={-1}>
+                            <h2 ref={headingRef} tabIndex={-1} className={section.codeTitle ? "survey-title-code" : undefined}>
                                 {section.title}
                             </h2>
                             <p className="survey-description">{section.description}</p>
 
-                            {section.questions.map((q) =>
-                                q.id === "P16" && !sectorApplies(answers) ? null : renderQuestion(q),
-                            )}
+                            {section.questions.filter((q) => questionApplies(q, answers)).map(renderQuestion)}
 
-                            {step === 0 && renderContact()}
+                            {isLast && renderContact()}
 
-                            {step === total - 1 && submitFailure && (
+
+                            {isLast && submitFailure && (
                                 <p className="survey-submit-error" role="alert">
                                     {submitFailure}
                                 </p>
@@ -416,8 +495,8 @@ export function EstadoPython2027Component() {
                                 <button
                                     type="button"
                                     className="survey-button survey-button-secondary"
-                                    onClick={() => setStep(step - 1)}
-                                    hidden={step === 0}
+                                    onClick={() => setStep(activeSections[position - 1])}
+                                    hidden={position === 0}
                                     disabled={sending}
                                 >
                                     Atrás
@@ -429,7 +508,7 @@ export function EstadoPython2027Component() {
                                     disabled={sending}
                                     aria-busy={sending || undefined}
                                 >
-                                    {step === total - 1 ? (sending ? "Enviando…" : "Enviar respuestas") : "Continuar"}
+                                    {isLast ? (sending ? "Enviando…" : "Enviar respuestas") : "Continuar"}
                                 </button>
                             </nav>
                         </>
