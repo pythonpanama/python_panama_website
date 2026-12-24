@@ -16,7 +16,6 @@ import {
   cleanEmailInput,
   emailError,
   hasContact,
-  SECTION_MINUTES,
   buildSubmission,
   WORK_CONTEXTS,
   SELF_EMPLOYED,
@@ -373,10 +372,6 @@ test('contact is optional: name and email are only required after choosing the r
   assert.deepEqual(validateContact({ ...ana, raffle: true }), {});
   assert.equal(hasContact({ ...ana, raffle: true }), true);
   assert.equal(hasContact(ana), false, 'name and email without a purpose is not a contact');
-});
-
-test('every section has a time estimate', () => {
-  assert.equal(SECTION_MINUTES.length, SURVEY_SECTIONS.length);
 });
 
 test('the submission sends the filters, skips inapplicable P16, and sends option labels', () => {

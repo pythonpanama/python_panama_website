@@ -5,7 +5,6 @@ import {
     Contact,
     EMPTY_CONTACT,
     PRIZES,
-    SECTION_MINUTES,
     SURVEY_CLOSES_LABEL,
     SURVEY_SECTIONS,
     SurveyQuestion,
@@ -160,14 +159,11 @@ export function EstadoPython2027Component() {
 
     const section = SURVEY_SECTIONS[step];
     // Secciones que le tocan a esta persona: quien dejó Python se salta
-    // la sección 3, «tú.usa(python)». El avance y los minutos se cuentan sobre estas.
+    // la sección 3, «tú.usa(python)». El avance se cuenta sobre estas.
     const activeSections = SURVEY_SECTIONS.flatMap((_, i) => (i === 0 || sectionApplies(i, answers) ? [i] : []));
     const position = Math.max(activeSections.indexOf(step), 0);
     const total = activeSections.length;
     const isLast = position === total - 1;
-    const minutesLeft = activeSections.slice(position).reduce((sum, i) => sum + SECTION_MINUTES[i], 0);
-    // La portada muestra la encuesta completa, sin depender de lo que se marque.
-    const totalMinutes = SECTION_MINUTES.reduce((sum, m) => sum + m, 0);
     const percent = Math.round((position / total) * 100);
     const fullHero = step === 0 && !ending && !alreadySent && !closed;
 
@@ -371,9 +367,6 @@ export function EstadoPython2027Component() {
                             </p>
                             <ul className="survey-facts" aria-label="Datos de la encuesta">
                                 <li>
-                                    <i className="fa-regular fa-clock" aria-hidden="true" /> {totalMinutes} minutos
-                                </li>
-                                <li>
                                     <i className="fa-solid fa-user-shield" aria-hidden="true" /> Respuestas confidenciales
                                 </li>
                                 <li>
@@ -492,7 +485,6 @@ export function EstadoPython2027Component() {
                         <>
                             <div className="survey-progress-meta">
                                 <span>{`Sección ${position + 1} de ${total}`}</span>
-                                <span>{minutesLeft <= 1 ? "Menos de 1 minuto" : `Unos ${minutesLeft} minutos`}</span>
                             </div>
                             <div
                                 className="survey-progress"

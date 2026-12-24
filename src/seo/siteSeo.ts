@@ -328,7 +328,7 @@ export const routeSeo: Record<string, SeoConfig> = {
         social: {
             title: "¿Cómo usas Python? Encuesta Panorama de Python en Panamá 2027",
             image: `${SITE_URL}/og/encuesta-panorama-2027.jpg`,
-            imageAlt: "Pyscota con una computadora portátil. ¿Cómo usas Python? Cuéntanos en 7 minutos",
+            imageAlt: "Pyscota con una computadora portátil. ¿Cómo usas Python? Cuéntanos, aunque estés empezando",
         },
     },
     "/codigo-de-conducta": {

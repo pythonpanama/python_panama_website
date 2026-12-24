@@ -449,9 +449,6 @@ export const PRIZES: Prize[] = [
     { name: "Stickers", detail: "Python Panamá y PyLadies", icon: "fa-note-sticky", byStock: true },
 ];
 
-// Minutos estimados por sección, para mostrar cuánto falta.
-export const SECTION_MINUTES = [1, 1, 2, 1, 2];
-
 // Cierre de la encuesta: el 15 de enero de 2027 a medianoche, hora de Panamá
 // (UTC−5, sin horario de verano). Debe coincidir con encuesta_estado_python_2027_config.cierre
 // en Supabase, que rechaza los envíos posteriores.
