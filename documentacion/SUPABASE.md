@@ -69,7 +69,7 @@ Antes de reactivar un formulario, comprobar el tipo real de `volunteers.interest
 
 **Pendientes de la encuesta 2027** (en Todoist, proyecto Python Panamá, sección Operación semanal):
 
-- [ ] OPS-024 · Confirmar la fecha del sorteo y pedir revisión legal del aviso y las bases, antes de publicar la encuesta. **23-dic-2026.** Cantidades ✅ 23-dic: 1 Arduino y 1 licencia de JetBrains; camisetas y stickers según inventario, a criterio de Python Panamá.
+- [x] OPS-024 · Confirmar la fecha del sorteo y pedir revisión legal del aviso y las bases, antes de publicar la encuesta. **23-dic-2026.** Sorteo: 18 de enero de 2027. Visto bueno legal confirmado por la coordinación el 23-dic. Cantidades ✅ 23-dic: 1 Arduino y 1 licencia de JetBrains; camisetas y stickers según inventario, a criterio de Python Panamá.
 - [ ] OPS-025 · Antes de sortear: depurar las participaciones y confirmar a quien gane por correo. **18-ene-2027** (ajustar a la fecha del sorteo).
 - [ ] OPS-026 · Registrar `fecha_entrega_premios` al entregar el último premio. **29-ene-2027** (punto de revisión; depende de la entrega).
 

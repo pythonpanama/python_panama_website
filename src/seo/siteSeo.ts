@@ -315,16 +315,21 @@ export const routeSeo: Record<string, SeoConfig> = {
             "contacto Python Panamá, pythonpanama4@gmail.com, redes Python Panamá, Meetup Python Panamá, comunidad Python Panamá",
         breadcrumb: "Contacto",
     },
-    // Piloto: fuera de buscadores y del sitemap hasta que se apruebe la edición
-    // oficial y la encuesta guarde respuestas. Al lanzarla, quita noindex.
+    // Fuera de buscadores y del sitemap: se difunde por enlace directo.
+    // Para que aparezca en buscadores, quita noindex.
     "/encuestas/panorama-2027": {
-        title: "Panorama de Python en Panamá 2027 · Piloto de la encuesta | Python Panamá",
+        title: "Encuesta Panorama de Python en Panamá 2027 | Python Panamá",
         description:
-            "Prueba el piloto de la encuesta Panorama de Python en Panamá 2027: cómo usas Python, qué te ayudaría a avanzar y qué actividades quieres de la comunidad.",
+            "Comparte tu experiencia en la encuesta Panorama de Python en Panamá 2027: cómo usas Python, qué te ayudaría a avanzar y qué actividades quieres de la comunidad.",
         keywords:
             "encuesta Python Panamá, Panorama de Python en Panamá, encuesta desarrolladores Python Panamá, comunidad Python Panamá",
         breadcrumb: "Encuesta Panorama de Python en Panamá 2027",
         noindex: true,
+        social: {
+            title: "¿Cómo usas Python? Encuesta Panorama de Python en Panamá 2027",
+            image: `${SITE_URL}/og/encuesta-panorama-2027.jpg`,
+            imageAlt: "Pyscota con una computadora portátil. ¿Cómo usas Python? Cuéntanos en 7 minutos",
+        },
     },
     "/codigo-de-conducta": {
         title: "Código de conducta | Python Panamá",

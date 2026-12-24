@@ -438,7 +438,7 @@ export function checkEligibility(answers: Answers): GateResult {
 // Premios del sorteo: participa quien complete la encuesta y deje sus datos al
 // final. Las bases están en SurveyContact.tsx (sección plegable). Hay 1 Arduino
 // y 1 licencia; las camisetas y los stickers (byStock) se reparten según el
-// inventario, a criterio de Python Panamá. La fecha del sorteo está por confirmar.
+// inventario, a criterio de Python Panamá. La fecha del sorteo es RAFFLE_DATE_LABEL.
 // featured: el premio mayor, que se destaca con una etiqueta. icon: Font Awesome.
 export type Prize = { name: string; detail: string; icon: string; featured?: boolean; byStock?: boolean };
 
@@ -465,6 +465,7 @@ export function isSurveyClosed(now: Date = new Date()): boolean {
 // Reglas del sorteo que se muestran en las bases. Los contactos se borran
 // RETENTION_DAYS días después de entregar los premios (Supabase lo hace solo:
 // ver _borrar_contactos_estado_python_2027).
+export const RAFFLE_DATE_LABEL = "18 de enero de 2027";
 export const RAFFLE_REPLY_DAYS = 7;
 export const RETENTION_DAYS = 30;
 

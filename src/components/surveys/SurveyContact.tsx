@@ -7,6 +7,7 @@ import {
     Contact,
     ContactErrors,
     PRIZES,
+    RAFFLE_DATE_LABEL,
     RAFFLE_REPLY_DAYS,
     RETENTION_DAYS,
     SURVEY_CLOSES_LABEL,
@@ -148,7 +149,7 @@ export function ContactFields({ contact, errors, onChange, onEmailBlur, idPrefix
                         <strong>Premios:</strong> {prizeList()}.
                     </li>
                     <li>
-                        <strong>Cómo se elige:</strong> al azar, después del cierre, entre las participaciones válidas.
+                        <strong>Cómo se elige:</strong> al azar, el {RAFFLE_DATE_LABEL}, entre las participaciones válidas.
                         Se excluyen los correos falsos o repetidos.
                     </li>
                     <li>
