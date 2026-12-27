@@ -142,34 +142,58 @@ as $$
         'reply_to', 'pythonpanama4@gmail.com',
         'subject', 'Recibimos tu inscripción de voluntariado',
         'text', concat_ws(E'\n',
-            'Hola, ' || regexp_replace(p.nombre, '\.(?=\S)', '. ', 'g') || ':',
+            'Hola, ' || d.nombre || ':',
             '',
             'Gracias por inscribirte como voluntario en Python Panamá. Esta es una copia de tus datos:',
             '',
-            'Ciudad: ' || regexp_replace(p.ciudad, '\.(?=\S)', '. ', 'g'),
-            'Áreas: ' || (select string_agg(a.nombre, ', ' order by a.orden)
-                from (values (1, 'eventos', 'Organizar eventos'),
-                             (2, 'ensenar', 'Enseñar y acompañar'),
-                             (3, 'conferencistas', 'Apoyar a conferencistas'),
-                             (4, 'web', 'Mejorar nuestros sitios web'),
-                             (5, 'contenido', 'Crear contenido'),
-                             (6, 'python-route', 'Apoyar Python Route')) as a(orden, id, nombre)
-                where a.id = any (p.areas)),
-            'Disponibilidad: ' || (select d.nombre
-                from (values ('diario', 'Todos los días'),
-                             ('entre-semana-dia', 'De lunes a viernes, durante el día'),
-                             ('entre-semana-noche', 'De lunes a viernes, por la noche'),
-                             ('fines-de-semana', 'Sábados y domingos'),
-                             ('ocasional', 'Solo en algunas fechas'),
-                             ('flexible', 'Tengo horario flexible')) as d(id, nombre)
-                where d.id = p.disponibilidad),
+            'Ciudad: ' || d.ciudad,
+            'Áreas: ' || d.areas,
+            'Disponibilidad: ' || d.disponibilidad,
             '',
             'Te escribiremos por correo para agendar una reunión.',
             '',
             'Si quieres corregir o eliminar tus datos, o si no te inscribiste tú, responde a este correo.',
             '',
             'Python Panamá',
-            'https://pythonpanama.org'));
+            'https://pythonpanama.org'),
+        -- Colores de public/css/Palette.css: los correos no leen variables CSS.
+        'html', concat(
+            '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Recibimos tu inscripción de voluntariado</title></head>',
+            '<body style="margin:0;padding:0;background:#ffffff"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">',
+            '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;border:2px solid #0039ed;border-radius:12px;font-family:Montserrat,Arial,sans-serif;font-size:16px;line-height:1.6;color:#4b5563"><tr><td style="padding:32px 28px">',
+            '<img src="https://pythonpanama.org/logo.png" width="72" height="72" alt="Python Panamá" style="display:block;border:0">',
+            '<h1 style="margin:16px 0 0;font-size:28px;line-height:1.2;color:#0039ed">¡Gracias por sumarte!</h1>',
+            '<div style="width:56px;height:4px;margin:14px 0 24px;background:#ffcf00;border-radius:2px;font-size:0;line-height:0">&nbsp;</div>',
+            '<p style="margin:0 0 16px">Hola, ', d.nombre, ':</p>',
+            '<p style="margin:0 0 20px">Recibimos tu inscripción como voluntario en Python Panamá. Esta es una copia de tus datos:</p>',
+            '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-left:3px solid #0069f8;font-size:16px;line-height:1.5;color:#111827">',
+            '<tr><td style="padding:2px 0 12px 16px"><strong style="color:#0039ed">Ciudad</strong><br>', d.ciudad, '</td></tr>',
+            '<tr><td style="padding:0 0 12px 16px"><strong style="color:#0039ed">Áreas</strong><br>', d.areas, '</td></tr>',
+            '<tr><td style="padding:0 0 2px 16px"><strong style="color:#0039ed">Disponibilidad</strong><br>', d.disponibilidad, '</td></tr></table>',
+            '<p style="margin:24px 0 0">Te escribiremos por correo para agendar una reunión.</p>',
+            '<p style="margin:24px 0 0;padding-top:16px;border-top:1px solid #e5e7eb;font-size:14px">Si quieres corregir o eliminar tus datos, o si no te inscribiste tú, responde a este correo.</p>',
+            '<p style="margin:12px 0 0;font-size:14px"><a href="https://pythonpanama.org" style="color:#0039ed">pythonpanama.org</a></p>',
+            '</td></tr></table></td></tr></table></body></html>'))
+    -- La tabla solo admite letras y «'’.,-» en nombre y ciudad: no pueden traer HTML.
+    from (select
+        regexp_replace(p.nombre, '\.(?=\S)', '. ', 'g') as nombre,
+        regexp_replace(p.ciudad, '\.(?=\S)', '. ', 'g') as ciudad,
+        (select string_agg(a.nombre, ', ' order by a.orden)
+            from (values (1, 'eventos', 'Organizar eventos'),
+                         (2, 'ensenar', 'Enseñar y acompañar'),
+                         (3, 'conferencistas', 'Apoyar a conferencistas'),
+                         (4, 'web', 'Mejorar nuestros sitios web'),
+                         (5, 'contenido', 'Crear contenido'),
+                         (6, 'python-route', 'Apoyar Python Route')) as a(orden, id, nombre)
+            where a.id = any (p.areas)) as areas,
+        (select o.nombre
+            from (values ('diario', 'Todos los días'),
+                         ('entre-semana-dia', 'De lunes a viernes, durante el día'),
+                         ('entre-semana-noche', 'De lunes a viernes, por la noche'),
+                         ('fines-de-semana', 'Sábados y domingos'),
+                         ('ocasional', 'Solo en algunas fechas'),
+                         ('flexible', 'Tengo horario flexible')) as o(id, nombre)
+            where o.id = p.disponibilidad) as disponibilidad) d;
 $$;
 revoke all on function public._correo_voluntariado(public.voluntariado_inscripciones) from public, anon, authenticated;
 
