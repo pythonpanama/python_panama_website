@@ -20,7 +20,6 @@ export function VolunteerComponent() {
                 <p>
                     Python Panamá funciona gracias a voluntarios.
                     Comparte tu experiencia y crezcamos en comunidad.
-                    Buscamos profesionales que quieran aportar lo que saben.
                 </p>
 
                 <section className="ayudar-section">
