@@ -1,0 +1,128 @@
+-- Inscripciones de voluntariado (/quiero-ayudar/inscripcion), proyecto estado-python-panama.
+-- El navegador no accede a las tablas: solo ejecuta submit_voluntariado.
+-- Los ids de áreas y disponibilidad deben coincidir con
+-- src/components/about-us/volunteerForm.ts.
+
+-- Convocatoria abierta en una fecha, o null si están cerradas (hora de Panamá):
+-- diciembre y enero = 'AAAA-1' (primer semestre); junio y julio = 'AAAA-2' (PyCon Panamá).
+-- Diciembre cuenta para el año siguiente. Debe coincidir con openSemester en volunteerForm.ts.
+create function public._convocatoria_voluntariado(p_fecha timestamptz) returns text
+language sql immutable set search_path to ''
+as $$
+    select case extract(month from f)::int
+        when 12 then (extract(year from f)::int + 1) || '-1'
+        when 1 then extract(year from f)::int || '-1'
+        when 6 then extract(year from f)::int || '-2'
+        when 7 then extract(year from f)::int || '-2'
+    end
+    from (select p_fecha at time zone 'America/Panama' as f) x;
+$$;
+revoke all on function public._convocatoria_voluntariado(timestamptz) from public, anon, authenticated;
+
+create table public.voluntariado_inscripciones (
+    id bigint generated always as identity primary key,
+    fecha timestamptz not null default now(),
+    convocatoria text not null check (convocatoria ~ '^[0-9]{4}-[12]$'),
+    nombre text not null check (char_length(nombre) between 3 and 150
+        and nombre ~ '^[^ ]+ [^ ]' and nombre ~ '^[[:alpha:]][[:alpha:] ''’.-]*$'),
+    email text not null check (char_length(email) <= 254
+        and email ~ '^[a-z0-9_%][a-z0-9_%+-]*(\.[a-z0-9_%+-]+)*@([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$'),
+    ciudad text not null check (char_length(ciudad) between 2 and 100
+        and ciudad ~ '^[[:alpha:]][[:alpha:] ''’.,-]*$'),
+    areas text[] not null check (cardinality(areas) between 1 and 2
+        and array_position(areas, null) is null
+        and areas <@ array['eventos', 'ensenar', 'conferencistas', 'web', 'contenido', 'python-route']),
+    disponibilidad text not null check (disponibilidad in ('diario', 'entre-semana-dia', 'entre-semana-noche',
+        'fines-de-semana', 'ocasional', 'flexible')),
+    -- «¿Qué sabes hacer?», opcional.
+    habilidades text check (char_length(habilidades) between 1 and 300),
+    mayor_de_edad_y_conducta boolean not null check (mayor_de_edad_y_conducta),
+    acepta_uso_datos boolean not null check (acepta_uso_datos)
+);
+-- Una inscripción por correo en cada convocatoria.
+create unique index voluntariado_inscripciones_email on public.voluntariado_inscripciones (email, convocatoria);
+
+-- Control de frecuencia: hash con sal de la IP, nunca la IP. Se borra a la hora.
+create table public.voluntariado_limites (
+    clave text not null,
+    ventana timestamptz not null,
+    envios int not null default 1,
+    primary key (clave, ventana)
+);
+create table public.voluntariado_secreto (
+    unico boolean primary key default true check (unico),
+    sal text not null default gen_random_uuid()::text || gen_random_uuid()::text
+);
+insert into public.voluntariado_secreto default values;
+
+alter table public.voluntariado_inscripciones enable row level security;
+alter table public.voluntariado_limites enable row level security;
+alter table public.voluntariado_secreto enable row level security;
+revoke all on public.voluntariado_inscripciones, public.voluntariado_limites, public.voluntariado_secreto
+    from public, anon, authenticated;
+
+create function public.submit_voluntariado(p_envio jsonb) returns jsonb
+language plpgsql security definer set search_path to ''
+as $$
+declare
+    -- 20 envíos por conexión (un evento comparte wifi) y 100 en total, cada 10 minutos.
+    c_ip constant int := 20;
+    c_global constant int := 100;
+    v_ventana timestamptz := to_timestamp(floor(extract(epoch from now()) / 600) * 600);
+    v_convocatoria text := public._convocatoria_voluntariado(now());
+    v_ip text;
+    v_cuenta int;
+begin
+    if v_convocatoria is null then
+        return jsonb_build_object('ok', false, 'error', 'Inscripciones cerradas');
+    end if;
+
+    -- Supabase reemplaza x-forwarded-for por la IP real.
+    select 'ip:' || encode(sha256(convert_to(coalesce(nullif(btrim(split_part(
+        nullif(current_setting('request.headers', true), '')::json->>'x-forwarded-for', ',', 1)), ''),
+        'desconocida') || s.sal, 'UTF8')), 'hex')
+    into v_ip from public.voluntariado_secreto s;
+
+    delete from public.voluntariado_limites where ventana < now() - interval '1 hour';
+    insert into public.voluntariado_limites as l (clave, ventana) values (v_ip, v_ventana)
+    on conflict (clave, ventana) do update set envios = l.envios + 1 returning envios into v_cuenta;
+    if v_cuenta > c_ip then
+        return jsonb_build_object('ok', false, 'error', 'Demasiados envíos');
+    end if;
+    -- Solo llega aquí lo que no pasó el límite por IP: una conexión no agota el cupo de todos.
+    insert into public.voluntariado_limites as l (clave, ventana) values ('global', v_ventana)
+    on conflict (clave, ventana) do update set envios = l.envios + 1 returning envios into v_cuenta;
+    if v_cuenta > c_global then
+        return jsonb_build_object('ok', false, 'error', 'Demasiados envíos');
+    end if;
+
+    -- Las restricciones de la tabla validan todo; cualquier fallo es un envío no válido.
+    begin
+        insert into public.voluntariado_inscripciones
+            (convocatoria, nombre, email, ciudad, areas, disponibilidad, habilidades,
+             mayor_de_edad_y_conducta, acepta_uso_datos)
+        select v_convocatoria,
+               btrim(regexp_replace(normalize(p_envio->>'nombre', NFC), '\s+', ' ', 'g')),
+               lower(btrim(p_envio->>'email')),
+               btrim(regexp_replace(normalize(p_envio->>'ciudad', NFC), '\s+', ' ', 'g')),
+               array(select distinct jsonb_array_elements_text(p_envio->'areas')),
+               p_envio->>'disponibilidad',
+               nullif(btrim(regexp_replace(normalize(p_envio->>'habilidades', NFC), '\s+', ' ', 'g')), ''),
+               (p_envio->'mayor_de_edad_y_conducta') = 'true'::jsonb,
+               (p_envio->'acepta_uso_datos') = 'true'::jsonb
+        -- Correo repetido: se conserva la primera inscripción y no se revela que existe.
+        on conflict (email, convocatoria) do nothing;
+    exception when others then
+        return jsonb_build_object('ok', false, 'error', 'Envío no válido');
+    end;
+    return jsonb_build_object('ok', true);
+end;
+$$;
+revoke all on function public.submit_voluntariado(jsonb) from public, authenticated;
+grant execute on function public.submit_voluntariado(jsonb) to anon;
+
+-- Conservación: 12 meses (RETENTION_MONTHS en volunteerForm.ts). Todos los días, 3:10 a. m. de Panamá.
+select cron.schedule('voluntariado-borrar-antiguas', '10 8 * * *', $$
+    delete from public.voluntariado_inscripciones where fecha < now() - interval '12 months';
+    delete from public.voluntariado_limites where ventana < now() - interval '1 hour';
+$$);

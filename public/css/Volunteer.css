@@ -1,0 +1,342 @@
+/* Quiero ayudar (/quiero-ayudar y /quiero-ayudar/inscripcion) */
+.ayudar {
+    background: #fff;
+    padding: clamp(3rem, 8vw, 6rem) 0;
+}
+
+.ayudar .container {
+    max-width: 760px;
+}
+
+.ayudar h1 {
+    color: var(--pycon-blue);
+    font-size: clamp(2.2rem, 6vw, 3.5rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    margin: 0 0 1.25rem;
+    text-wrap: balance;
+}
+
+.ayudar h1 span {
+    white-space: nowrap;
+    text-decoration: underline;
+    text-decoration-color: var(--pycon-yellow);
+    text-decoration-skip-ink: none;
+    text-decoration-thickness: 0.12em;
+    text-underline-offset: 0.14em;
+}
+
+.ayudar p {
+    color: var(--pycon-ink-soft);
+    font-size: 1.1rem;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.ayudar h1:focus {
+    outline: none;
+}
+
+.ayudar-calls ul,
+.ayudar-benefits {
+    display: grid;
+    gap: 1.25rem 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+}
+
+.ayudar-calls li {
+    border-left: 3px solid var(--pycon-line);
+    color: var(--pycon-ink-soft);
+    line-height: 1.6;
+    padding-left: 1rem;
+}
+
+.ayudar-benefits li,
+.ayudar-steps li {
+    color: var(--pycon-ink-soft);
+    line-height: 1.6;
+}
+
+.ayudar-steps {
+    counter-reset: paso;
+    display: grid;
+    gap: 1.25rem 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+}
+
+.ayudar-steps li {
+    counter-increment: paso;
+}
+
+.ayudar-steps li::before {
+    color: var(--pycon-blue);
+    content: counter(paso);
+    display: block;
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.ayudar-calls strong,
+.ayudar-benefits strong,
+.ayudar-steps strong {
+    color: var(--pycon-ink);
+    display: block;
+}
+
+.ayudar-section dl {
+    border-top: 1px solid var(--pycon-line);
+    margin: 1rem 0 0;
+}
+
+.ayudar-section dl > div {
+    border-bottom: 1px solid var(--pycon-line);
+    display: grid;
+    gap: 0.15rem 1.5rem;
+    line-height: 1.6;
+    padding: 0.9rem 0;
+}
+
+.ayudar-section dt {
+    color: var(--pycon-ink);
+    font-weight: 700;
+}
+
+.ayudar-section dd {
+    color: var(--pycon-ink-soft);
+    margin: 0;
+}
+
+.ayudar-section h2,
+.ayudar-closed h2 {
+    color: var(--pycon-ink);
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: normal;
+    line-height: 1.3;
+    margin: clamp(2.5rem, 6vw, 4rem) 0 0.5rem;
+}
+
+.ayudar fieldset {
+    border: 0;
+    margin: clamp(2.5rem, 6vw, 4rem) 0 0;
+    min-width: 0;
+    padding: 0;
+}
+
+.ayudar legend {
+    color: var(--pycon-ink);
+    float: none;
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin: 0 0 0.25rem;
+}
+
+.ayudar .ayudar-hint {
+    font-size: 1rem;
+    margin-bottom: 1rem;
+}
+
+.ayudar-areas {
+    border-top: 1px solid var(--pycon-line);
+}
+
+.ayudar-areas label {
+    align-items: center;
+    border-bottom: 1px solid var(--pycon-line);
+    color: var(--pycon-ink-soft);
+    cursor: pointer;
+    display: flex;
+    gap: 1.5rem;
+    justify-content: space-between;
+    line-height: 1.6;
+    margin: 0;
+    padding: 1.1rem 0;
+}
+
+.ayudar-areas strong {
+    color: var(--pycon-ink);
+    display: block;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.ayudar-areas label:hover strong,
+.ayudar-areas label:has(:checked) strong {
+    color: var(--pycon-blue);
+}
+
+/* Áreas bloqueadas al llegar al máximo */
+.ayudar-areas label:has(:disabled) {
+    cursor: not-allowed;
+}
+
+.ayudar-areas label:has(:disabled) strong {
+    color: var(--pycon-ink-soft);
+}
+
+.ayudar input[type="checkbox"] {
+    accent-color: var(--pycon-blue);
+    flex: none;
+    height: 1.35rem;
+    margin: 0;
+    width: 1.35rem;
+}
+
+.ayudar-fields {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+    margin-top: 1rem;
+}
+
+.ayudar-fields label {
+    color: var(--pycon-ink);
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+}
+
+.ayudar-wide {
+    grid-column: 1 / -1;
+}
+
+.ayudar-fields label span {
+    color: var(--pycon-ink-soft);
+    font-weight: 400;
+}
+
+.ayudar-fields input,
+.ayudar-fields select,
+.ayudar-fields textarea {
+    background: #fff;
+    border: 1px solid #8a94a3;
+    border-radius: 8px;
+    color: var(--pycon-ink);
+    font-size: 1rem;
+    height: 3rem;
+    padding: 0 0.85rem;
+    width: 100%;
+}
+
+.ayudar-fields textarea {
+    height: auto;
+    line-height: 1.5;
+    min-height: 7rem;
+    padding: 0.7rem 0.85rem;
+    resize: vertical;
+}
+
+.ayudar-count {
+    color: var(--pycon-ink-soft);
+    display: block;
+    font-size: 0.95rem;
+    margin-top: 0.35rem;
+    text-align: right;
+}
+
+.ayudar [aria-invalid="true"] {
+    border-color: #b42318;
+}
+
+.ayudar .ayudar-error {
+    color: #b42318;
+    display: block;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin-top: 0.35rem;
+}
+
+.ayudar-error:empty {
+    display: none;
+}
+
+.ayudar-consent {
+    align-items: flex-start;
+    color: var(--pycon-ink);
+    cursor: pointer;
+    display: flex;
+    gap: 0.75rem;
+    line-height: 1.6;
+    margin: 2rem 0 0;
+}
+
+.ayudar-consent ~ .ayudar-consent {
+    margin-top: 1rem;
+}
+
+.ayudar .ayudar-consent input {
+    margin-top: 0.15rem;
+}
+
+.ayudar-privacy {
+    margin-top: 1rem;
+}
+
+.ayudar-privacy summary {
+    color: var(--pycon-blue);
+    cursor: pointer;
+}
+
+.ayudar .ayudar-privacy p {
+    font-size: 1rem;
+    margin-top: 0.5rem;
+}
+
+.ayudar-button {
+    background: var(--pycon-blue);
+    border: 0;
+    border-radius: 8px;
+    color: #fff;
+    display: inline-block;
+    font-weight: 700;
+    margin: 1.5rem 0;
+    padding: 0.85rem 1.6rem;
+    text-decoration: none;
+}
+
+.ayudar-button:hover,
+.ayudar-button:focus {
+    background: var(--pycon-blue-bright);
+    color: #fff;
+}
+
+.ayudar-button:disabled {
+    opacity: 0.6;
+}
+
+.ayudar .ayudar-note {
+    font-size: 1rem;
+}
+
+.ayudar-note a,
+.ayudar-back,
+.ayudar-error a,
+.ayudar-consent a,
+.ayudar-privacy a {
+    color: var(--pycon-blue);
+    text-decoration: underline;
+}
+
+.ayudar :is(a, button, input, select, textarea, summary):focus-visible {
+    outline: 3px solid var(--pycon-blue-bright);
+    outline-offset: 3px;
+}
+
+@media (min-width: 576px) {
+    .ayudar-section dl > div {
+        grid-template-columns: 12rem 1fr;
+    }
+}
+
+.ayudar > .container > .ayudar-button {
+    margin: 2.5rem 0 0;
+}

@@ -1,0 +1,13 @@
+/* Paleta de PyCon Panamá 2026. Vigente en 2027 hasta PyCon Panamá 2027 (octubre):
+   al cambiar de edición, se actualiza aquí. Domina el blanco; los azules van en
+   texto, líneas y botones, y el amarillo solo en un detalle. */
+:root {
+    --pycon-blue: #0039ed;
+    --pycon-blue-bright: #0069f8;
+    --pycon-sky: #00a1ff;
+    --pycon-yellow: #ffcf00;
+    --pycon-orange: #ff9a00;
+    --pycon-ink: #111827;
+    --pycon-ink-soft: #4b5563;
+    --pycon-line: #e5e7eb;
+}

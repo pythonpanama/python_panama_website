@@ -9,6 +9,7 @@ import { CompanyCollaborationsComponent, PlacesComponent } from "../components/a
 import { ContactPageBodyComponent } from "../components/about-us/ContactPageBodyComponent";
 import { SponsorCategoryComponent, SponsorsComponent } from "../components/about-us/SponsorsComponent";
 import { VolunteerComponent } from "../components/about-us/VolunteerComponent";
+import { VolunteerSignupComponent } from "../components/about-us/VolunteerSignupComponent";
 import { MerchComponent } from "../components/about-us/MerchComponent";
 import { BlogComponent } from "../components/common/BlogComponent";
 import { PythonHistoryBodyComponent } from "../components/blog/PythonHistoryBodyComponent";
@@ -49,6 +50,7 @@ export function App() {
                     <Route path="/patrocinadores/formacion" element={<SponsorCategoryComponent category="formacion" />} />
                     <Route path="/patrocinadores/conferencia" element={<SponsorCategoryComponent category="conferencia" />} />
                     <Route path="/quiero-ayudar" element={<VolunteerComponent />} />
+                    <Route path="/quiero-ayudar/inscripcion" element={<VolunteerSignupComponent />} />
                     <Route path="/formulario-voluntario" element={<Navigate to="/quiero-ayudar" replace />} />
                     <Route path="/merch" element={<MerchComponent />} />
                     <Route path="/blog" element={<BlogComponent />} />

@@ -515,18 +515,6 @@
     text-decoration: underline;
 }
 
-.volunteer-hero {
-    background: #f7f9fc;
-    border-bottom: 1px solid #e5e7eb;
-    padding: 5rem 0;
-}
-
-.volunteer-hero-content {
-    margin: 0 auto;
-    max-width: 860px;
-    text-align: center;
-}
-
 .volunteer-kicker {
     color: #ffd43b;
     display: inline-block;
@@ -535,135 +523,6 @@
     letter-spacing: 0.08em;
     margin-bottom: 0.75rem;
     text-transform: uppercase;
-}
-
-.volunteer-hero h1 {
-    color: #111827;
-    font-size: 3rem;
-    font-weight: 800;
-    line-height: 1.15;
-    margin-bottom: 1rem;
-}
-
-.volunteer-hero p {
-    color: #374151;
-    font-size: 1.15rem;
-    line-height: 1.7;
-    margin: 0 auto 1.75rem;
-    max-width: 760px;
-}
-
-.volunteer-hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    justify-content: center;
-}
-
-.volunteer-hero-actions .btn,
-.volunteer-process-card .btn {
-    border-radius: 6px;
-    font-weight: 800;
-    white-space: normal;
-}
-
-.volunteer-primary {
-    background-color: #1f5fbf;
-    border-color: #1f5fbf;
-}
-
-.volunteer-primary:hover,
-.volunteer-primary:focus {
-    background-color: #174b99;
-    border-color: #174b99;
-}
-
-.volunteer-ways-section {
-    background: #ffffff;
-    padding: 4.5rem 0;
-}
-
-.volunteer-section-header {
-    margin: 0 auto 2rem;
-    max-width: 760px;
-    text-align: center;
-}
-
-.volunteer-section-header h2 {
-    color: #111827;
-    font-size: 2.4rem;
-    font-weight: 800;
-    line-height: 1.15;
-    margin-bottom: 1rem;
-}
-
-.volunteer-section-header p {
-    color: #374151;
-    font-size: 1.1rem;
-    line-height: 1.7;
-    margin-bottom: 0;
-}
-
-.volunteer-ways-grid {
-    display: grid;
-    gap: 1rem;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
-.volunteer-way-card {
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
-    padding: 1.5rem;
-}
-
-.volunteer-way-card i {
-    color: #ffd43b;
-    font-size: 1.75rem;
-    margin-bottom: 1rem;
-}
-
-.volunteer-way-card h3 {
-    color: #111827;
-    font-size: 1.1rem;
-    font-weight: 800;
-    margin-bottom: 0.75rem;
-}
-
-.volunteer-way-card p {
-    color: #4b5563;
-    line-height: 1.6;
-    margin-bottom: 0;
-}
-
-.volunteer-process-section {
-    background: #f7f9fc;
-    padding: 4.5rem 0;
-}
-
-.volunteer-process-card {
-    align-items: center;
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
-    display: flex;
-    gap: 2rem;
-    justify-content: space-between;
-    padding: 2rem;
-}
-
-.volunteer-process-card h2 {
-    color: #111827;
-    font-size: 2rem;
-    font-weight: 800;
-    line-height: 1.2;
-    margin-bottom: 0.75rem;
-}
-
-.volunteer-process-card p {
-    color: #4b5563;
-    line-height: 1.7;
-    margin-bottom: 0;
-    max-width: 720px;
 }
 
 .social-proof-section {
@@ -827,13 +686,6 @@
     .audience-paths-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .volunteer-ways-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .volunteer-process-card {
-        align-items: flex-start;
-        flex-direction: column;
-    }
     .social-proof-stats,
     .social-proof-highlights {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -908,21 +760,6 @@
     .audience-paths-header p {
         font-size: 1rem;
     }
-    .volunteer-hero,
-    .volunteer-ways-section,
-    .volunteer-process-section {
-        padding: 3rem 0;
-    }
-    .volunteer-hero h1 {
-        font-size: 2.2rem;
-    }
-    .volunteer-hero p,
-    .volunteer-section-header p {
-        font-size: 1rem;
-    }
-    .volunteer-section-header h2 {
-        font-size: 2rem;
-    }
     .social-proof-section {
         padding: 3rem 0;
     }
@@ -984,16 +821,6 @@
     }
     .audience-paths-grid {
         grid-template-columns: 1fr;
-    }
-    .volunteer-hero-actions .btn,
-    .volunteer-process-card .btn {
-        width: 100%;
-    }
-    .volunteer-ways-grid {
-        grid-template-columns: 1fr;
-    }
-    .volunteer-process-card {
-        padding: 1.5rem;
     }
     .social-proof-stats,
     .social-proof-highlights {

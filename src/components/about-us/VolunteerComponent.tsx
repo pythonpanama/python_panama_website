@@ -1,99 +1,68 @@
+import { useEffect, useState } from "react";
+import { BENEFITS, CALLS, COMMITMENT, openSemester, STEPS } from "./volunteerForm";
+import { VolunteerClosed } from "./VolunteerClosed";
+
 export function VolunteerComponent() {
+    // La fecha se lee en el navegador: el HTML se genera una vez y puede abrirse meses después.
+    const [now, setNow] = useState<Date | null>(null);
+    const semester = now && openSemester(now);
+
+    useEffect(() => setNow(new Date()), []);
+
+    const signup = now && !semester
+        ? <VolunteerClosed now={now} />
+        : <a className="ayudar-button" href="/quiero-ayudar/inscripcion">Inscríbete</a>;
+
     return (
-        <div role="main" className="main">
-            <section className="volunteer-hero">
-                <div className="container">
-                    <div className="volunteer-hero-content">
-                        <span className="sponsors-kicker">Quiero ayudar</span>
-                        <h1>Construye la comunidad Python Panamá con nosotros</h1>
-                        <p>
-                            Súmate como voluntario para organizar actividades,
-                            acompañar a nuevos miembros, crear contenido o apoyar
-                            iniciativas educativas como Python Route.
-                        </p>
-                        <div className="volunteer-hero-actions">
-                            <a
-                                className="btn btn-outline-primary btn-lg"
-                                href="https://linktr.ee/pythonpanama"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                            >
-                                Unirme a la comunidad
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </section>
+        <div role="main" className="main ayudar">
+            <div className="container">
+                <h1>Súmate al <span>voluntariado</span></h1>
+                <p>
+                    Python Panamá funciona gracias a voluntarios.
+                    Puedes ayudar aunque estés empezando o no sepas programar.
+                </p>
 
-            <section className="volunteer-ways-section">
-                <div className="container">
-                    <div className="volunteer-section-header">
-                        <h2>Formas de aportar</h2>
-                        <p>
-                            No necesitas tener años de experiencia. Hay espacio para
-                            personas técnicas, organizadoras, comunicadoras, docentes y
-                            miembros que quieran aprender ayudando.
-                        </p>
-                    </div>
+                <section className="ayudar-section">
+                    <h2>Cómo funciona</h2>
+                    <ol className="ayudar-steps">
+                        {STEPS.map(({ title, text }) => (
+                            <li key={title}><strong>{title}</strong>{text}</li>
+                        ))}
+                    </ol>
+                </section>
 
-                    <div className="volunteer-ways-grid">
-                        <article className="volunteer-way-card">
-                            <i className="fas fa-calendar-days" aria-hidden="true"></i>
-                            <h3>Organizar eventos</h3>
-                            <p>
-                                Ayuda con logística, registro, coordinación de espacios,
-                                comunicación con ponentes y experiencia de asistentes.
-                            </p>
-                        </article>
+                <section className="ayudar-section">
+                    <h2>Qué obtienes</h2>
+                    <ul className="ayudar-benefits">
+                        {BENEFITS.map(({ title, text }) => (
+                            <li key={title}><strong>{title}</strong>{text}</li>
+                        ))}
+                    </ul>
+                </section>
 
-                        <article className="volunteer-way-card">
-                            <i className="fas fa-chalkboard-user" aria-hidden="true"></i>
-                            <h3>Mentorizar y enseñar</h3>
-                            <p>
-                                Comparte conocimientos en talleres, sesiones introductorias,
-                                grupos de estudio o acompañamiento a principiantes.
-                            </p>
-                        </article>
+                {signup}
 
-                        <article className="volunteer-way-card">
-                            <i className="fas fa-pen-nib" aria-hidden="true"></i>
-                            <h3>Crear contenido</h3>
-                            <p>
-                                Publica artículos, guías, recursos, recapitulaciones de
-                                eventos o materiales para seguir aprendiendo Python.
-                            </p>
-                        </article>
+                <section className="ayudar-section">
+                    <h2>Antes de inscribirte</h2>
+                    <dl>
+                        {COMMITMENT.map(({ title, text, link }) => (
+                            <div key={title}>
+                                <dt>{title}</dt>
+                                <dd>{text}{link && <> <a href={link.href}>{link.text}</a>.</>}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                </section>
 
-                        <article className="volunteer-way-card">
-                            <i className="fas fa-route" aria-hidden="true"></i>
-                            <h3>Apoyar Python Route</h3>
-                            <p>
-                                Participa en talleres fuera de la capital, coordinación con
-                                sedes, materiales educativos y acompañamiento local.
-                            </p>
-                        </article>
-                    </div>
-                </div>
-            </section>
-
-            <section className="volunteer-process-section">
-                <div className="container">
-                    <div className="volunteer-process-card">
-                        <div>
-                            <span className="volunteer-kicker">Siguiente paso</span>
-                            <h2>Cuéntanos cómo quieres participar</h2>
-                            <p>
-                                Escríbenos con tu área de interés, disponibilidad y ciudad.
-                                Te contactaremos para ubicarte en una iniciativa donde tu
-                                aporte tenga impacto.
-                            </p>
-                        </div>
-                        <a className="btn btn-primary btn-lg volunteer-primary" href="/contacto">
-                            Contactar a la comunidad
-                        </a>
-                    </div>
-                </div>
-            </section>
+                <section className="ayudar-section ayudar-calls">
+                    <h2>Cuándo puedes inscribirte</h2>
+                    <ul>
+                        {CALLS.map((call) => (
+                            <li key={call.semester}><strong>{call.months}</strong></li>
+                        ))}
+                    </ul>
+                </section>
+            </div>
         </div>
     );
 }

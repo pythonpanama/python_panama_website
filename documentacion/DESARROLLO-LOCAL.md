@@ -118,6 +118,7 @@ El sitio está hecho de **componentes**: cada archivo `.tsx` dentro de `src/comp
 | Contacto | <http://localhost:5173/contacto> | `about-us/ContactPageBodyComponent.tsx` |
 | Patrocinadores | <http://localhost:5173/patrocinadores> | `about-us/SponsorsComponent.tsx` |
 | Quiero ayudar | <http://localhost:5173/quiero-ayudar> | `about-us/VolunteerComponent.tsx` |
+| Inscripción de voluntariado | <http://localhost:5173/quiero-ayudar/inscripcion> | `about-us/VolunteerSignupComponent.tsx` |
 | Merch | <http://localhost:5173/merch> | `about-us/MerchComponent.tsx` |
 | Código de conducta | <http://localhost:5173/codigo-de-conducta> | `about-us/CodigoConductaComponent.tsx` |
 | Hacktoberfest | <http://localhost:5173/hacktoberfest> | `events/Hacktoberfest.tsx` |

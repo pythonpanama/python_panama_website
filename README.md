@@ -14,7 +14,7 @@ Código fuente de [pythonpanama.org](https://pythonpanama.org), el sitio de la c
 | Interfaz | React 18, TypeScript, React Router |
 | Estilos | Bootstrap 5, Font Awesome, CSS propio en `public/css/` |
 | Build | Vite, prerenderizado por ruta (SSR en tiempo de build) |
-| Datos | Supabase (solo la encuesta pública; las inscripciones están cerradas) |
+| Datos | Supabase (encuesta pública e inscripción de voluntariado; las de Python Route están cerradas) |
 | Hosting | Netlify, con cabeceras de seguridad generadas en el build |
 
 ## Requisitos
@@ -73,6 +73,8 @@ Vite indica la URL local, normalmente <http://localhost:5173/>. La guía [docume
 
 ## Seguridad y datos
 
+**Encuesta:** `VITE_SURVEY_SUPABASE_URL` y `VITE_SURVEY_SUPABASE_KEY` deben existir en Netlify (*Project configuration › Environment variables*). Si faltan, el build de Netlify falla y sigue en línea la versión anterior; en local y en el CI solo aparece un aviso. Después de cambiarlas hay que publicar de nuevo.
+
 Las variables `VITE_*` son públicas en el bundle. El navegador no tiene permisos sobre las tablas de inscripciones; el detalle de RLS, cabeceras y pruebas está en [documentacion/SUPABASE.md](documentacion/SUPABASE.md).
 
 ## Mapa del sitio
@@ -88,7 +90,7 @@ Las variables `VITE_*` son públicas en el bundle. El navegador no tiene permiso
 | `/python-route` | Python Route, con agenda, código de conducta y patrocinio |
 | `/blog` | Noticias y crónicas de eventos |
 | `/patrocinadores` | Opciones de patrocinio (comunidad, formación y conferencia) |
-| `/quiero-ayudar` | Cómo participar como voluntario |
+| `/quiero-ayudar` | Cómo funciona el voluntariado, con el formulario en `/quiero-ayudar/inscripcion` |
 | `/encuestas/panorama-2027` | Encuesta sobre el estado de Python en Panamá |
 | `/merch` | Mercancía de la comunidad |
 | `/codigo-de-conducta` | Código de conducta |

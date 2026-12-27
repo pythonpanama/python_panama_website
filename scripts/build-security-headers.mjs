@@ -22,7 +22,7 @@ const analytics = Boolean(gaMeasurementId);
 const gaScript = analytics ? ' https://www.googletagmanager.com' : '';
 const gaConnect = analytics ? ' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com' : '';
 const gaImg = analytics ? ' https://*.google-analytics.com https://www.googletagmanager.com' : '';
-// The Estado de Python survey posts to one Supabase project: allow only its origin.
+// The survey and the volunteer form post to one Supabase project: allow only its origin.
 const supabaseUrl = env.VITE_SURVEY_SUPABASE_URL?.trim();
 let supabaseConnect = '';
 if (supabaseUrl) {
@@ -40,7 +40,7 @@ const policy = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
   `img-src 'self' data:${gaImg}`,
-  // Registration forms are disabled; only the survey RPC reaches the database.
+  // Only the survey and volunteer RPCs reach the database.
   `connect-src 'self'${supabaseConnect}${gaConnect}`,
   "object-src 'none'",
   "base-uri 'none'",

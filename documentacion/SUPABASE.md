@@ -1,4 +1,4 @@
-# Supabase: registros privados e inscripciones cerradas
+# Supabase: registros privados e inscripciones
 
 Las rutas `/formulario-voluntario` y `/formulario-python-route` redirigen a páginas informativas. Los roles de navegador `anon` y `authenticated` no deben leer, insertar, actualizar ni borrar registros de `volunteers` o `python_route_registrations`.
 
@@ -73,6 +73,27 @@ Antes de reactivar un formulario, comprobar el tipo real de `volunteers.interest
 - [ ] OPS-025 · Antes de sortear: depurar las participaciones y confirmar a quien gane por correo. **18-ene-2027** (ajustar a la fecha del sorteo).
 - [ ] OPS-026 · Registrar `fecha_entrega_premios` al entregar el último premio. **29-ene-2027** (punto de revisión; depende de la entrega).
 
+## Voluntariado (`/quiero-ayudar/inscripcion`)
+
+El formulario guarda en el proyecto `estado-python-panama`, en `voluntariado_inscripciones`, solo mediante la función `submit_voluntariado`. El navegador no puede leer ni escribir las tablas. El esquema está en [`supabase/voluntariado.sql`](../supabase/voluntariado.sql) y se aplica **antes de publicar el sitio**. No usa la tabla antigua `volunteers`, que sigue cerrada.
+
+- **Cuándo abre:** dos convocatorias al año, en hora de Panamá. Diciembre y enero (`AAAA-1`, apoyo del primer semestre; diciembre cuenta para el año siguiente) y junio y julio (`AAAA-2`, PyCon Panamá). El resto del año la página muestra la próxima apertura y el servidor rechaza los envíos. Las fechas están en `openSemester` (`volunteerForm.ts`) y en `_convocatoria_voluntariado` (SQL).
+- **Quién se inscribe:** solo personas de 18 años o más. Por ahora no se aceptan voluntarios menores de edad, ni con autorización de su madre, padre o tutor. Una casilla confirma la edad y el Código de Conducta; otra, el uso de los datos.
+- **Validación:** la hacen las restricciones de la tabla. Se eligen hasta 2 áreas (`AREAS_MAX`). Si cambias ese máximo, un área o una disponibilidad en `src/components/about-us/volunteerForm.ts`, actualiza también la restricción; `npm test` avisa si no coinciden.
+- **Correo repetido:** en una misma convocatoria se conserva la primera inscripción y la persona ve la confirmación normal, para no revelar quién está inscrito.
+- **Límite:** 20 envíos por conexión y 100 en total cada 10 minutos. Solo se guarda un hash de la IP, durante una hora aproximadamente.
+- **Conservación:** 12 meses; los borra la tarea `voluntariado-borrar-antiguas` de `pg_cron`.
+
+```sql
+-- Ver las inscripciones (panel de Supabase, SQL Editor)
+select fecha, nombre, email, ciudad, areas, disponibilidad, habilidades from public.voluntariado_inscripciones
+where convocatoria = '2027-1' order by fecha desc;
+-- Eliminar la de una persona que lo pide
+delete from public.voluntariado_inscripciones where email = 'correo@ejemplo.com';
+-- Cerrar las inscripciones antes de tiempo
+revoke execute on function public.submit_voluntariado(jsonb) from anon;
+```
+
 ## Comprobación sin datos personales
 
 ```sh
@@ -96,7 +117,7 @@ Si Chrome ya está instalado, se puede ejecutar `PLAYWRIGHT_CHANNEL=chrome npm r
 
 ## Condiciones para reabrir inscripciones
 
-Preparar un endpoint servidor con validación, control de frecuencia y protección contra automatización verificada en servidor. Mantener revocado el acceso directo desde el navegador; no restaurar `WITH CHECK (true)` ni permisos de lectura para cualquier usuario autenticado. Revisar consentimiento, límites y tipos de datos antes de habilitar rutas. La CSP actual bloquea conexiones externas y envíos nativos porque no hay formularios activos.
+Preparar un endpoint servidor con validación, control de frecuencia y protección contra automatización verificada en servidor. Mantener revocado el acceso directo desde el navegador; no restaurar `WITH CHECK (true)` ni permisos de lectura para cualquier usuario autenticado. Revisar consentimiento, límites y tipos de datos antes de habilitar rutas. La CSP solo permite conectar con el proyecto `estado-python-panama` y bloquea los envíos nativos de formularios.
 
 ## Cabeceras del sitio
 

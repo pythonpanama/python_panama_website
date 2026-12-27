@@ -294,10 +294,18 @@ export const routeSeo: Record<string, SeoConfig> = {
     "/quiero-ayudar": {
         title: "Quiero ayudar | Voluntariado en Python Panamá",
         description:
-            "Súmate como voluntario de Python Panamá para organizar eventos, mentorizar, crear contenido y apoyar iniciativas educativas como Python Route.",
+            "Conoce cómo funciona el voluntariado de Python Panamá, qué obtienes, qué debes saber antes de inscribirte y cuándo hacerlo.",
         keywords:
             "voluntariado Python Panamá, ayudar comunidad Python, mentoría Python, organizar eventos tecnológicos Panamá, Python Route voluntarios",
         breadcrumb: "Quiero ayudar",
+    },
+    "/quiero-ayudar/inscripcion": {
+        title: "Inscripción de voluntariado | Python Panamá",
+        description:
+            "Llena el formulario para ser voluntario de Python Panamá: eventos, enseñanza, webs, contenido o Python Route.",
+        keywords:
+            "inscripción voluntariado Python Panamá, formulario voluntario Python, voluntarios PyCon Panamá",
+        breadcrumb: "Inscripción",
     },
     "/merch": {
         title: "Merch Python Panamá | Camisetas y stickers de la comunidad",
