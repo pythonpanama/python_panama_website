@@ -176,3 +176,12 @@ test('the Panorama de Python survey pilot is prerendered but kept out of search 
   assert.match(page, /<meta name="robots" content="noindex, follow" \/>/);
   assert.doesNotMatch(sitemap, /encuestas/);
 });
+
+test('volunteer pages share their own preview image', async () => {
+  for (const file of ['quiero-ayudar.html', 'quiero-ayudar/inscripcion.html']) {
+    const page = await read(file);
+    assert.match(page, /property="og:image" content="https:\/\/pythonpanama\.org\/og\/voluntariado\.jpg"/);
+    assert.match(page, /name="twitter:image" content="https:\/\/pythonpanama\.org\/og\/voluntariado\.jpg"/);
+  }
+  await stat(new URL('./og/voluntariado.jpg', dist));
+});

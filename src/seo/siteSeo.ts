@@ -298,6 +298,11 @@ export const routeSeo: Record<string, SeoConfig> = {
         keywords:
             "voluntariado Python Panamá, ayudar comunidad Python, mentoría Python, organizar eventos tecnológicos Panamá, Python Route voluntarios",
         breadcrumb: "Quiero ayudar",
+        social: {
+            title: "Súmate al voluntariado de Python Panamá",
+            image: `${SITE_URL}/og/voluntariado.jpg`,
+            imageAlt: "Pyscota con una computadora portátil. Súmate al voluntariado de Python Panamá",
+        },
     },
     "/quiero-ayudar/inscripcion": {
         title: "Inscripción de voluntariado | Python Panamá",
@@ -306,6 +311,11 @@ export const routeSeo: Record<string, SeoConfig> = {
         keywords:
             "inscripción voluntariado Python Panamá, formulario voluntario Python, voluntarios PyCon Panamá",
         breadcrumb: "Inscripción",
+        social: {
+            title: "Inscríbete como voluntario de Python Panamá",
+            image: `${SITE_URL}/og/voluntariado.jpg`,
+            imageAlt: "Pyscota con una computadora portátil. Súmate al voluntariado de Python Panamá",
+        },
     },
     "/merch": {
         title: "Merch Python Panamá | Camisetas y stickers de la comunidad",
