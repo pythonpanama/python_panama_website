@@ -197,8 +197,10 @@ export function VolunteerSignupComponent() {
                         <p>
                             Solo los usa Python Panamá para coordinar el voluntariado. Se guardan en Supabase,
                             nuestro proveedor de base de datos, con servidores en Estados Unidos, y se borran a
-                            los {RETENTION_MONTHS} meses. No los compartimos con nadie más. Según la Ley 81 de
-                            2019, puedes pedir consultarlos, corregirlos o eliminarlos.
+                            los {RETENTION_MONTHS} meses. Para enviarte una copia de tu inscripción usamos Resend,
+                            nuestro proveedor de correo, también en Estados Unidos. No los compartimos con
+                            nadie más. Según la Ley 81 de 2019, puedes pedir consultarlos, corregirlos o
+                            eliminarlos.
                         </p>
                         <p>
                             ¿Tienes dudas? Escríbenos a <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.

@@ -32,6 +32,8 @@ test('the database accepts the same options and retention that the form shows', 
   assert.ok(sql.includes(`char_length(habilidades) between 1 and ${SKILLS_MAX})`));
   for (const key of Object.keys(buildVolunteer(valid))) assert.ok(sql.includes(`p_envio->'${key}'`) || sql.includes(`p_envio->>'${key}'`), key);
   assert.ok(sql.includes(`interval '${RETENTION_MONTHS} months'`));
+  // La copia por correo usa los mismos nombres que el formulario.
+  for (const { id, name } of [...AREAS, ...AVAILABILITY]) assert.ok(sql.includes(`'${id}', '${name}'`), id);
 });
 test('registration opens in December-January and June-July, Panama time', () => {
   const at = (iso) => new Date(`${iso}-05:00`);

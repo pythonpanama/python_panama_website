@@ -83,6 +83,7 @@ El formulario guarda en el proyecto `estado-python-panama`, en `voluntariado_ins
 - **Correo repetido:** en una misma convocatoria se conserva la primera inscripción y la persona ve la confirmación normal, para no revelar quién está inscrito.
 - **Límite:** 20 envíos por conexión y 100 en total cada 10 minutos. Solo se guarda un hash de la IP, durante una hora aproximadamente.
 - **Conservación:** 12 meses; los borra la tarea `voluntariado-borrar-antiguas` de `pg_cron`.
+- **Copia por correo:** al guardar una inscripción, el disparador `voluntariado_enviar_copia` la envía con [Resend](https://resend.com) desde `hola@mail.pythonpanama.org`. La clave está en Supabase › Vault como `resend_api_key`. Si el correo falla o se supera el límite de 100 al día, la inscripción se guarda igual. Los envíos se revisan en Resend › *Emails*. Para apagarla: `alter table public.voluntariado_inscripciones disable trigger voluntariado_enviar_copia;`.
 
 ```sql
 -- Ver las inscripciones (panel de Supabase, SQL Editor)

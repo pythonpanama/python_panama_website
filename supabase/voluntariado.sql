@@ -126,3 +126,74 @@ select cron.schedule('voluntariado-borrar-antiguas', '10 8 * * *', $$
     delete from public.voluntariado_inscripciones where fecha < now() - interval '12 months';
     delete from public.voluntariado_limites where ventana < now() - interval '1 hour';
 $$);
+
+-- Copia por correo a quien se inscribe, con Resend. La clave está en Supabase › Vault como
+-- resend_api_key; nunca va aquí. Sin la clave, o si el envío falla, la inscripción se guarda igual.
+-- «habilidades» no se incluye: es texto libre y se podría usar para enviar spam a un correo ajeno.
+-- Por lo mismo se separan los puntos de nombre y ciudad: así no se convierten en enlaces.
+create extension if not exists pg_net with schema extensions;
+
+create function public._correo_voluntariado(p public.voluntariado_inscripciones) returns jsonb
+language sql stable set search_path to ''
+as $$
+    select jsonb_build_object(
+        'from', 'Python Panamá <hola@mail.pythonpanama.org>',
+        'to', jsonb_build_array(p.email),
+        'reply_to', 'pythonpanama4@gmail.com',
+        'subject', 'Recibimos tu inscripción de voluntariado',
+        'text', concat_ws(E'\n',
+            'Hola, ' || regexp_replace(p.nombre, '\.(?=\S)', '. ', 'g') || ':',
+            '',
+            'Gracias por inscribirte como voluntario en Python Panamá. Esta es una copia de tus datos:',
+            '',
+            'Ciudad: ' || regexp_replace(p.ciudad, '\.(?=\S)', '. ', 'g'),
+            'Áreas: ' || (select string_agg(a.nombre, ', ' order by a.orden)
+                from (values (1, 'eventos', 'Organizar eventos'),
+                             (2, 'ensenar', 'Enseñar y acompañar'),
+                             (3, 'conferencistas', 'Apoyar a conferencistas'),
+                             (4, 'web', 'Mejorar nuestros sitios web'),
+                             (5, 'contenido', 'Crear contenido'),
+                             (6, 'python-route', 'Apoyar Python Route')) as a(orden, id, nombre)
+                where a.id = any (p.areas)),
+            'Disponibilidad: ' || (select d.nombre
+                from (values ('diario', 'Todos los días'),
+                             ('entre-semana-dia', 'De lunes a viernes, durante el día'),
+                             ('entre-semana-noche', 'De lunes a viernes, por la noche'),
+                             ('fines-de-semana', 'Sábados y domingos'),
+                             ('ocasional', 'Solo en algunas fechas'),
+                             ('flexible', 'Tengo horario flexible')) as d(id, nombre)
+                where d.id = p.disponibilidad),
+            '',
+            'Te escribiremos por correo para agendar una reunión.',
+            '',
+            'Si quieres corregir o eliminar tus datos, o si no te inscribiste tú, responde a este correo.',
+            '',
+            'Python Panamá',
+            'https://pythonpanama.org'));
+$$;
+revoke all on function public._correo_voluntariado(public.voluntariado_inscripciones) from public, anon, authenticated;
+
+create function public._enviar_copia_voluntariado() returns trigger
+language plpgsql security definer set search_path to ''
+as $$
+declare
+    v_clave text;
+begin
+    select decrypted_secret into v_clave from vault.decrypted_secrets where name = 'resend_api_key';
+    if v_clave is not null then
+        perform net.http_post(
+            url := 'https://api.resend.com/emails',
+            headers := jsonb_build_object('Content-Type', 'application/json', 'Authorization', 'Bearer ' || v_clave),
+            body := public._correo_voluntariado(new));
+    end if;
+    return null;
+exception when others then
+    raise warning 'No se pudo enviar la copia de voluntariado: %', sqlstate;
+    return null;
+end;
+$$;
+revoke all on function public._enviar_copia_voluntariado() from public, anon, authenticated;
+
+-- Un correo repetido no inserta fila, así que tampoco recibe otra copia.
+create trigger voluntariado_enviar_copia after insert on public.voluntariado_inscripciones
+    for each row execute function public._enviar_copia_voluntariado();
