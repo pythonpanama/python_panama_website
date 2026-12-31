@@ -21,6 +21,7 @@ import { HackDay2026, HackDay2026_ENG } from "../components/blog/HackDay2026";
 import { PythonRoute } from "../components/events/PythonRoute";
 import { FormacionComponent } from "../components/learning/FormacionComponent";
 import { Hacktoberfest } from "../components/events/Hacktoberfest";
+import { CommunityCalendarComponent } from "../components/events/CommunityCalendarComponent";
 import { PythonRouteCodeOfConductComponent } from "../components/python-route/PythonRouteCodeOfConductComponent";
 import { PythonRouteAgendaComponent } from "../components/python-route/PythonRouteAgendaComponent";
 import { PythonRoutePatrocinioComponent } from "../components/python-route/PythonRoutePatrocinioComponent";
@@ -91,6 +92,7 @@ export function App() {
                         element={<PythonRoute />}
                     />
                     <Route path="/hacktoberfest" element={<Hacktoberfest />} />
+                    <Route path="/calendario" element={<CommunityCalendarComponent />} />
                     <Route
                         path="/python-route/agenda"
                         element={<PythonRouteAgendaComponent />}

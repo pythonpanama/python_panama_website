@@ -86,6 +86,7 @@ Las variables `VITE_*` son públicas en el bundle. El navegador no tiene permiso
 | `/lugares` | Sedes y territorios de actividades |
 | `/empresas-colaboradoras` | Empresas que han acogido o apoyado eventos |
 | `/formacion` | Cursos y talleres |
+| `/calendario` | Calendario anual de actividades, con feriados nacionales |
 | `/hacktoberfest` | Hacktoberfest en Panamá |
 | `/python-route` | Python Route, con agenda, código de conducta y patrocinio |
 | `/blog` | Noticias y crónicas de eventos |

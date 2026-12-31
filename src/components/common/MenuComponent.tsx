@@ -47,6 +47,7 @@ export function MenuComponent() {
                                 Eventos
                             </a>
                             <ul className="dropdown-menu">
+                                <li><a href="/calendario" className="dropdown-item text-dark">Calendario 2027</a></li>
                                 <li><a href="/hacktoberfest" className="dropdown-item text-dark">Hacktoberfest 2026</a></li>
                                 <li><a href="https://pycon.pa/" className="dropdown-item text-dark">PyCon Panamá</a></li>
                             </ul>

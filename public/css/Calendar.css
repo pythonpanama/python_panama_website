@@ -1,0 +1,210 @@
+/* Calendario de la comunidad (/calendario) */
+.calendario {
+    background: #fff;
+    padding: clamp(3rem, 8vw, 6rem) 0;
+}
+
+.calendario h1 {
+    color: var(--pycon-blue);
+    font-size: clamp(2.2rem, 6vw, 3.5rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    margin: 0 0 1.25rem;
+}
+
+.calendario h1 span {
+    text-decoration: underline;
+    text-decoration-color: var(--pycon-yellow);
+    text-decoration-skip-ink: none;
+    text-decoration-thickness: 0.12em;
+    text-underline-offset: 0.14em;
+}
+
+.calendario p {
+    color: var(--pycon-ink-soft);
+    font-size: 1.1rem;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.calendario .calendario-next {
+    margin-top: 0.5rem;
+}
+
+.calendario-next strong {
+    color: var(--pycon-ink);
+}
+
+.calendario h2 {
+    color: var(--pycon-ink);
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: normal;
+    line-height: 1.3;
+    margin: 0 0 0.75rem;
+}
+
+.calendario-legend {
+    color: var(--pycon-ink-soft);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    list-style: none;
+    margin: 2rem 0 0;
+    padding: 0;
+}
+
+.calendario-legend li {
+    align-items: center;
+    display: flex;
+    gap: 0.5rem;
+}
+
+.calendario-mark {
+    border-radius: 5px;
+    height: 1.1rem;
+    width: 1.1rem;
+}
+
+/* Un estilo por tipo: lo comparten la leyenda y los días de la cuadrícula. */
+:is(.calendario-mark, .calendario-grid span).is-pycon {
+    background: var(--pycon-yellow);
+    color: var(--pycon-ink);
+}
+
+:is(.calendario-mark, .calendario-grid span).is-meetup {
+    background: var(--pycon-blue);
+    color: #fff;
+}
+
+:is(.calendario-mark, .calendario-grid span).is-pycafe {
+    box-shadow: inset 0 0 0 2px var(--pycon-blue-bright);
+    color: var(--pycon-blue);
+}
+
+:is(.calendario-mark, .calendario-grid span).is-externa {
+    background: #d6ebff;
+    color: var(--pycon-ink);
+}
+
+:is(.calendario-mark, .calendario-grid span).is-feriado {
+    background: var(--pycon-line);
+    color: var(--pycon-ink);
+}
+
+.calendario-months {
+    display: grid;
+    gap: 3rem clamp(2rem, 5vw, 4rem);
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+    margin-top: 2.5rem;
+}
+
+.calendario-months section {
+    border-top: 1px solid var(--pycon-line);
+    padding-top: 1.25rem;
+}
+
+.calendario-grid {
+    color: var(--pycon-ink-soft);
+    display: grid;
+    font-size: 0.9rem;
+    gap: 3px;
+    grid-template-columns: repeat(7, 1fr);
+    max-width: 320px;
+    text-align: center;
+}
+
+.calendario-grid b,
+.calendario-grid span {
+    line-height: 2rem;
+}
+
+.calendario-grid b {
+    font-weight: 600;
+}
+
+.calendario-grid span {
+    border-radius: 6px;
+}
+
+.calendario-grid span[class] {
+    font-weight: 700;
+}
+
+.calendario-list {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+}
+
+.calendario-list li {
+    color: var(--pycon-ink);
+    display: grid;
+    gap: 0 0.75rem;
+    grid-template-columns: 4.75rem 1fr;
+    line-height: 1.5;
+    padding: 0.25rem 0;
+}
+
+.calendario-date {
+    color: var(--pycon-ink-soft);
+}
+
+.calendario-list :is(.is-pycon, .is-meetup, .is-externa) :is(a, .calendario-title) {
+    font-weight: 700;
+}
+
+.calendario-list .is-feriado {
+    color: var(--pycon-ink-soft);
+}
+
+.calendario-list small {
+    color: var(--pycon-ink-soft);
+    display: block;
+    font-size: 0.9rem;
+}
+
+.calendario-more {
+    margin-top: clamp(3rem, 7vw, 5rem);
+    max-width: 760px;
+}
+
+.calendario-more dl {
+    border-top: 1px solid var(--pycon-line);
+    margin: 1rem 0 0;
+}
+
+.calendario-more dl > div {
+    border-bottom: 1px solid var(--pycon-line);
+    display: grid;
+    gap: 0.15rem 1.5rem;
+    line-height: 1.6;
+    padding: 0.9rem 0;
+}
+
+.calendario-more dt {
+    color: var(--pycon-ink);
+    font-weight: 700;
+}
+
+.calendario-more dd {
+    color: var(--pycon-ink-soft);
+    margin: 0;
+}
+
+.calendario a {
+    color: var(--pycon-blue);
+    text-decoration: underline;
+}
+
+.calendario a:focus-visible {
+    outline: 3px solid var(--pycon-blue-bright);
+    outline-offset: 3px;
+}
+
+@media (min-width: 576px) {
+    .calendario-more dl > div {
+        grid-template-columns: 9rem 1fr;
+    }
+}
