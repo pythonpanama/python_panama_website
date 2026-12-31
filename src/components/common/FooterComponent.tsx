@@ -36,6 +36,7 @@ export function FooterComponent() {
                     <nav className="site-footer-links" aria-label="Participar en la comunidad">
                         <h2>Participa</h2>
                         <ul>
+                            <li><a href="/calendario">Calendario 2027</a></li>
                             <li><a href="/quiero-ayudar">Voluntariado</a></li>
                             <li><a href="/patrocinadores">Patrocinios</a></li>
                             <li><a href="/codigo-de-conducta">Código de conducta</a></li>

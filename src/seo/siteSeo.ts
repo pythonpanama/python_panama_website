@@ -62,6 +62,14 @@ export const routeSeo: Record<string, SeoConfig> = {
             "historia Python Panamá, comunidad Python Panamá, trayectoria Python Panamá, PyCon Panamá, meetups Python, Python Route",
         breadcrumb: "Historia de Python Panamá",
     },
+    "/calendario": {
+        title: "Calendario 2027 | Eventos de Python Panamá",
+        description:
+            "Fechas de 2027 de la comunidad Python Panamá: PyCafés, Python Meetups, PyCon Panamá el 22 y 23 de octubre, PyCon US, PyCon Latam y feriados nacionales.",
+        keywords:
+            "calendario Python Panamá 2027, eventos Python Panamá, PyCafé Panamá, Python Meetup Panamá, PyCon Panamá 2027",
+        breadcrumb: "Calendario 2027",
+    },
     "/lugares": {
         title: "Lugares donde hemos estado | Python Panamá",
         description:
