@@ -113,7 +113,7 @@ test('footer provides navigation and named social links', async () => {
   for (const network of ['Facebook', 'Instagram', 'X', 'Meetup', 'GitHub']) {
     assert.match(page, new RegExp(`aria-label="${network}"`));
   }
-  assert.match(page, /© 2012–2026 Python Panamá/);
+  assert.match(page, new RegExp(`© 2012-${new Date().getFullYear()} Python Panamá`));
   assert.match(page, /¡Que todo Panamá hable Python!/);
   assert.doesNotMatch(page, /Una comunidad abierta y respetuosa/);
 });
