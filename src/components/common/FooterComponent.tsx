@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import pythonPanamaIcon from "../../assets/img/icon.png";
 
 const socialLinks = [
@@ -9,6 +10,11 @@ const socialLinks = [
 ];
 
 export function FooterComponent() {
+    // Parte del año del build, igual al del HTML prerenderizado, y el navegador lo pone al día.
+    const [year, setYear] = useState(__BUILD_YEAR__);
+
+    useEffect(() => setYear(new Date().getFullYear()), []);
+
     return (
         <footer className="site-footer">
             <div className="container">
@@ -57,7 +63,7 @@ export function FooterComponent() {
                 </div>
 
                 <div className="site-footer-bottom">
-                    <small>© 2012–2026 Python Panamá. Todos los derechos reservados.</small>
+                    <small>{`© 2012-${year} Python Panamá. Todos los derechos reservados.`}</small>
                     <span>¡Que todo Panamá hable Python!</span>
                 </div>
             </div>
